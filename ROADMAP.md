@@ -74,6 +74,14 @@ app is built on top of `0.5.0`, in this order.
   and metal bands. This is going to take time though, since I will actually have
   to learn sheet notation properly.
 
+- Playback refactor & expansion.
+  - Refactor. The playback layer is currently also a bit sloppy. My main issue
+    is its currently pretty poor separation of concerns & modularization.
+  - Better playback. This would most likely require obtaining/recording a much
+    more detailed set of samples. For example Palm Mutes: instead of emulating
+    them, as TabUI does now, this separate sample set could have a separate set
+    of recordings of palm muted notes.
+
 - Show several tracks together. Currently one track is displayed at a time.
   Bar widths are already calculated across all tracks, so part of the groundwork
   exists.
@@ -91,13 +99,10 @@ app is built on top of `0.5.0`, in this order.
 
 ## Long term work
 
-- Playback refactor & expansion.
-  - Refactor. The playback layer is currently also a bit sloppy. My main issue
-    is its currently pretty poor separation of concerns & modularization.
-  - Better playback. This would most likely require obtaining/recording a much
-    more detailed set of samples. For example Palm Mutes: instead of emulating
-    them, as TabUI does now, this separate sample set could have a separate set
-    of recordings of palm muted notes.
+This is work that I only want to touch after medium term work is all done.
+Not sure about the exact timeline though. These are also in no particular order.
+
+- Detailed "edit" events.
 
 - Comments. Basically just text, I imagine attached to bars and/or beats.
 
@@ -142,6 +147,9 @@ app is built on top of `0.5.0`, in this order.
   understand why it's useful in this context too.
 
 ## Unsure
+
+This is more like a thoght dump than a set of planned pieces of work.
+I just figure they belong best here rather than in a separate file.
 
 - Plugin system. Not really sure what this even means in the context of TabUI,
   just putting it here so that I don't forget.
