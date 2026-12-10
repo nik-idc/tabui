@@ -1,0 +1,28 @@
+# TabUI
+
+> Framework-agnostic guitar tablature editor library for the browser, written in TypeScript (`@atikincode/tabui`).
+
+Install via `npm install @atikincode/tabui` (MIT license; embeds cleanly with React, Angular, Vue, or vanilla JS — multiple independent editor instances per page, keyboard/mouse parity, and screen-reader announcements tested with NVDA and Orca).
+
+## Core Capabilities
+
+- Guitar tablature editing with undo/redo, multi-track scores, and up to four voices per staff
+- Techniques including bends, slides, harmonics, palm mute, strokes, and accents
+- Multi-track playback with dynamics, volume, pan, mute, solo, and looping
+- Wrapped and single-line layouts, view-only mode, customizable themes, icons, and samples
+- JSON score persistence plus basic MusicXML import/export (`.mxl`, Guitar Pro, and MIDI not yet supported)
+
+## Documentation & Demo
+
+- [Documentation Home](https://nik-idc.github.io/tabui/): Overview, design goals, and limits
+- [Live Demo](https://nik-idc.github.io/tabui/demo): Interactive browser tablature editor and playback demo
+- [Embedding Guide](https://nik-idc.github.io/tabui/embedding): Integrating `@atikincode/tabui` and `@atikincode/tabui/styles.css` in vanilla JS, React, Angular, and Vue
+- [API Reference](https://nik-idc.github.io/tabui/api/): TypeDoc API documentation
+- [Features](https://nik-idc.github.io/tabui/features): Supported notation and playback features
+- [Keyboard Shortcuts & Accessibility](https://nik-idc.github.io/tabui/keyboard-shortcuts): Full keyboard controls and screen-reader announcements
+- [Playback](https://nik-idc.github.io/tabui/playback): Synthesized tones and custom sample configuration
+- [Domain](https://nik-idc.github.io/tabui/domain): Internal score and notation domain concepts
+
+## Optional
+
+- [GitHub Repository](https://github.com/nik-idc/tabui): Source code, tests, and [Roadmap](https://github.com/nik-idc/tabui/blob/master/ROADMAP.md)
