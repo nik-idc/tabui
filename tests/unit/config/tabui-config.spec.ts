@@ -415,4 +415,29 @@ describe("tabui-config", () => {
     expect(config.panels.side.collapsible).toBe(true);
     expect(config.panels.side.initiallyCollapsed).toBe(true);
   });
+
+  it("resolves score limits with defaults, overrides, and Infinity", () => {
+    expect(resolveTabUIConfig().limits).toEqual({
+      maxMasterBarCount: 5000,
+      maxTrackCount: 64,
+    });
+    expect(
+      resolveTabUIConfig({
+        limits: { maxMasterBarCount: 10, maxTrackCount: Infinity },
+      }).limits
+    ).toEqual({ maxMasterBarCount: 10, maxTrackCount: Infinity });
+  });
+
+  it.each([0, -1, 2.5, NaN])("rejects score limit %p", (value) => {
+    expect(() =>
+      resolveTabUIConfig({ limits: { maxMasterBarCount: value } })
+    ).toThrow(
+      "TabUIEditor limits maxMasterBarCount must be a positive integer or Infinity"
+    );
+    expect(() =>
+      resolveTabUIConfig({ limits: { maxTrackCount: value } })
+    ).toThrow(
+      "TabUIEditor limits maxTrackCount must be a positive integer or Infinity"
+    );
+  });
 });

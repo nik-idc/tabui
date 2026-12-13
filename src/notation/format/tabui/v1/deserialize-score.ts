@@ -12,7 +12,8 @@ import {
 } from "../../../model/master-bar";
 import { Score, isReleaseDate } from "../../../model/score";
 import { Staff } from "../../../model/staff";
-import { Track } from "../../../model/track";
+import { MAX_TRACK_STAVES, Track } from "../../../model/track";
+import { ScoreLimits, resolveScoreLimits } from "../../../model/score-limits";
 import { SerializedValueReader } from "../serialized-value-reader";
 import { deserializeInstrument } from "./instrument-serialization";
 import { readClefType, readNoteDuration } from "./mappings";
@@ -83,7 +84,10 @@ function readReleaseDate(reader: SerializedValueReader): string | null {
 }
 
 /** Validates the root shape and retains child readers for ordered restoration. */
-function readScoreData(reader: SerializedValueReader): ScoreData {
+function readScoreData(
+  reader: SerializedValueReader,
+  limits: ScoreLimits
+): ScoreData {
   const object = reader.readObject();
   validateScoreHeader(reader);
   const optionalKeys = OPTIONAL_SCORE_KEYS.filter((key) =>
@@ -99,6 +103,14 @@ function readScoreData(reader: SerializedValueReader): ScoreData {
   }
   if (tracks.length === 0) {
     tracksReader.fail("expected at least one track");
+  }
+  if (masterBars.length > limits.maxMasterBarCount) {
+    masterBarsReader.fail(
+      `expected at most ${limits.maxMasterBarCount} master bars`
+    );
+  }
+  if (tracks.length > limits.maxTrackCount) {
+    tracksReader.fail(`expected at most ${limits.maxTrackCount} tracks`);
   }
   return {
     name: reader.property("name").readString(),
@@ -228,6 +240,9 @@ function deserializeTrack(
   if (staves.length === 0) {
     stavesReader.fail("expected at least one staff");
   }
+  if (staves.length > MAX_TRACK_STAVES) {
+    stavesReader.fail(`expected at most ${MAX_TRACK_STAVES} staves`);
+  }
   for (let i = 0; i < staves.length; i++) {
     track.insertStaff(i, deserializeStaff(staves[i], track, masterBars));
   }
@@ -341,11 +356,20 @@ function restoreMasterBarVoices(
 /**
  * Validates a version-1 document and constructs a new score with regenerated ownership and timing.
  * @param value Already-parsed document data, not JSON text; use JSON.parse() first for text input.
+ * @param limits Score size limits; omitted limits use DEFAULT_SCORE_LIMITS.
  * @returns A new model graph independent of the input document.
- * @throws ScoreSerializationError with the document path for invalid fields, unsupported format/version, or invalid model data.
+ * @throws ScoreSerializationError with the document path for invalid fields, unsupported format/version, invalid model data, or a score over the limits.
+ * @throws Error if a limit isn't a positive integer or Infinity.
  */
-export function deserializeScore(value: unknown): Score {
-  const scoreData = readScoreData(SerializedValueReader.root(value));
+export function deserializeScore(
+  value: unknown,
+  limits?: Partial<ScoreLimits>
+): Score {
+  const resolvedLimits = resolveScoreLimits(limits);
+  const scoreData = readScoreData(
+    SerializedValueReader.root(value),
+    resolvedLimits
+  );
   const score = new Score([], scoreData.name, scoreData.artist);
   score.album = scoreData.album;
   score.releaseDate = scoreData.releaseDate;

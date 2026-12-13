@@ -3,7 +3,9 @@ import {
   NoteType,
   NoteValue,
   STRING_TONES,
+  ScoreLimits,
   getFrequencyFromNoteType,
+  resolveScoreLimits,
 } from "../notation/model";
 
 /** Sample recording used for a playback tone; omitted tones use synthesized audio. */
@@ -112,6 +114,17 @@ export interface TabUIConfig {
   };
   /** Sample preparation and playback sources. */
   playback?: PlaybackConfig;
+  /**
+   * Score size limits that keep a large score from freezing the page. Each is a
+   * positive integer, or Infinity to turn it off. The editor rejects a larger
+   * score and blocks edits that would go over a limit.
+   */
+  limits?: {
+    /** Most bars a score may have; defaults to 5000. */
+    maxMasterBarCount?: number;
+    /** Most tracks a score may have; defaults to 64. */
+    maxTrackCount?: number;
+  };
   /** Visibility and placement of the score and editing controls. */
   panels?: {
     /** Score-wide controls, visible at the top by default. */
@@ -235,6 +248,8 @@ export interface ResolvedTabUIConfig {
   };
   /** Resolved sample sources and initialization behavior. */
   playback: ResolvedPlaybackConfig;
+  /** Score size limits, with defaults applied. */
+  limits: ScoreLimits;
   /** Effective panel visibility and placement. */
   panels: {
     /** Score-wide controls. */
@@ -593,6 +608,7 @@ export function resolveTabUIConfig(
       variant: assetVariant,
     },
     interaction: { mode },
+    limits: resolveScoreLimits(config.limits, "TabUIEditor limits"),
     layout: {
       mode: layoutMode,
       width,

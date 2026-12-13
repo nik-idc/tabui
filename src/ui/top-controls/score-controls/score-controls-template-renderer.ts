@@ -127,7 +127,7 @@ export class ScoreControlsTemplateRenderer {
       "New track"
     );
     const controller = this.notationComponent.trackController;
-    const editingDisabled = !controller.canEdit;
+    const editingDisabled = !controller.canAddTrack;
     this.template.newTrackButton.classList.toggle(
       "tu-disabled-img",
       editingDisabled

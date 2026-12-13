@@ -23,6 +23,8 @@ import {
   GuitarTechniqueType,
   TrackInstrumentChangeMode,
   MAX_TRACK_STAVES,
+  DEFAULT_SCORE_LIMITS,
+  ScoreLimits,
 } from "../../model";
 import type { SetTechniqueOptions } from "../../model/editor/set-technique-options";
 import { TrackElement } from "../element";
@@ -93,13 +95,21 @@ export class TrackControllerEditor {
   private _trackElement: TrackElement;
   /** Selection manager */
   private _selectionManager: SelectionManager;
+  /** Score size limits that edits must not exceed. */
+  private readonly _limits: ScoreLimits;
 
   /**
    * Class responsible for managing editing & element state
    * @param trackElement Track element
+   * @param limits Score size limits that edits must not exceed.
    */
-  constructor(trackElement: TrackElement, editingEnabled: boolean = true) {
+  constructor(
+    trackElement: TrackElement,
+    editingEnabled: boolean = true,
+    limits: ScoreLimits = DEFAULT_SCORE_LIMITS
+  ) {
     this.editingEnabled = editingEnabled;
+    this._limits = limits;
     this._trackElement = trackElement;
     this._selectionManager = new SelectionManager(this._trackElement.track);
     this._commandManager = new CommandManager();
@@ -283,6 +293,9 @@ export class TrackControllerEditor {
     staffCount: number = 1
   ): Track | undefined {
     if (!this.editingEnabled) {
+      return undefined;
+    }
+    if (score.tracks.length >= this._limits.maxTrackCount) {
       return undefined;
     }
     if (
@@ -521,6 +534,9 @@ export class TrackControllerEditor {
     const selectionCursor = this._selectionManager.selectionCursor;
     if (selectionCursor === undefined) {
       throw Error("Handling added beat when selected note undefined");
+    }
+    if (!this.canAddBar) {
+      return;
     }
     this.executeCommand(
       new AppendBarCommand(
@@ -1209,16 +1225,19 @@ export class TrackControllerEditor {
       return false;
     }
 
+    const maxMasterBarCount = this._limits.maxMasterBarCount;
     if (selectionCursor !== undefined) {
       // Insert if currently not selecting
-      this.executeCommand(
+      const command = this.executeCommand(
         new InsertBeatsCommand(
           selectionCursor.bar,
           selectionCursor.beat,
           clipboard,
-          this._selectionManager.activeVoiceNumber
+          this._selectionManager.activeVoiceNumber,
+          maxMasterBarCount
         )
       );
+      return command.executed !== false;
     } else {
       // Replace currently selected
       const firstDestination = selectionBeats[0];
@@ -1226,8 +1245,8 @@ export class TrackControllerEditor {
       const destinationVoiceNumber = firstDestination.voiceBar.voiceNumber;
       const destinationIndex =
         firstDestination.voiceBar.beats.indexOf(firstDestination);
-      this.executeCommand(
-        new ReplaceBeatsCommand(selectionBeats, clipboard),
+      const command = this.executeCommand(
+        new ReplaceBeatsCommand(selectionBeats, clipboard, maxMasterBarCount),
         () =>
           this.completeReplacement(
             destinationBar,
@@ -1235,8 +1254,8 @@ export class TrackControllerEditor {
             destinationIndex
           )
       );
+      return command.executed !== false;
     }
-    return true;
   }
 
   private pasteNote(
@@ -1474,7 +1493,7 @@ export class TrackControllerEditor {
    * @param masterBarData Explicit settings; omitted inherits the last bar's tempo and meter without repeat markers.
    */
   public appendBar(masterBarData?: MasterBarData): void {
-    if (!this.editingEnabled) {
+    if (!this.canAddBar) {
       return;
     }
     const command = new AppendBarCommand(
@@ -1500,7 +1519,7 @@ export class TrackControllerEditor {
    * @param masterBarData Explicit settings; omitted inherits the first bar's tempo and meter without repeats.
    */
   public prependBar(masterBarData?: MasterBarData): void {
-    if (!this.editingEnabled) {
+    if (!this.canAddBar) {
       return;
     }
     this.executeCommand(
@@ -1517,7 +1536,7 @@ export class TrackControllerEditor {
    * @param masterBarData Explicit settings; omitted inherits nearby tempo and meter without repeats.
    */
   public insertBar(barIndex: number, masterBarData?: MasterBarData): void {
-    if (!this.editingEnabled) {
+    if (!this.canAddBar) {
       return;
     }
     if (
@@ -1583,7 +1602,7 @@ export class TrackControllerEditor {
   }
 
   public insertBarBeforeSelected(): void {
-    if (!this.editingEnabled) {
+    if (!this.canAddBar) {
       return;
     }
     const selectedBar = this.getSelectedBarForInsert(true);
@@ -1603,7 +1622,7 @@ export class TrackControllerEditor {
   }
 
   public insertBarAfterSelected(): void {
-    if (!this.editingEnabled) {
+    if (!this.canAddBar) {
       return;
     }
     const selectedBar = this.getSelectedBarForInsert(false);
@@ -1627,6 +1646,23 @@ export class TrackControllerEditor {
     return (
       this._selectionManager.selectionCursor?.beat ??
       this._selectionManager.selectionAsBeats[0]
+    );
+  }
+
+  /** True when editing is on and the score is below its bar limit. */
+  public get canAddBar(): boolean {
+    return (
+      this.editingEnabled &&
+      this._trackElement.track.score.masterBars.length <
+        this._limits.maxMasterBarCount
+    );
+  }
+
+  /** True when editing is on and the score is below its track limit. */
+  public get canAddTrack(): boolean {
+    return (
+      this.editingEnabled &&
+      this._trackElement.track.score.tracks.length < this._limits.maxTrackCount
     );
   }
 

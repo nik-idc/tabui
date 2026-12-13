@@ -319,9 +319,11 @@ describe("selection announcement behavior", () => {
         fixture.selection.setSelectedNoteFret(5);
         fixture.callbacks.refresh();
       } else {
+        // Click away from the drag's mouse-up point, so the editor doesn't
+        // treat it as the click that ends the drag.
         required(
           fixture.viewport.querySelector('[id^="note-rect-"]')
-        ).dispatchEvent(new MouseEvent("click", { bubbles: true, button: 0 }));
+        ).dispatchEvent(mouseEvent("click", 100));
       }
 
       const output = fixture.announce.mock.calls.map((v) => v[0]);

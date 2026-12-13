@@ -23,6 +23,8 @@ import {
   Score,
   MusicInstrument,
   TrackInstrumentChangeMode,
+  ScoreLimits,
+  DEFAULT_SCORE_LIMITS,
 } from "../model";
 import { TrackElement, BeatElement, NoteElement } from "./element";
 import { TrackControllerEditor } from "./editor/track-controller-editor";
@@ -62,7 +64,8 @@ export class TrackController {
     scorePlayer?: ScorePlayer,
     editingEnabled: boolean = true,
     scoreLayoutPlanner?: ScoreLayoutPlanner,
-    layoutMode: TabUILayoutMode = TabUILayoutMode.Wrapped
+    layoutMode: TabUILayoutMode = TabUILayoutMode.Wrapped,
+    limits: ScoreLimits = DEFAULT_SCORE_LIMITS
   ) {
     this.track = track;
     this.layoutDimensions = layoutDimensions;
@@ -75,7 +78,8 @@ export class TrackController {
     );
     this._trackControllerEditor = new TrackControllerEditor(
       this._trackElement,
-      editingEnabled
+      editingEnabled,
+      limits
     );
     this._scorePlayer = scorePlayer;
 
@@ -1059,6 +1063,11 @@ export class TrackController {
       return;
     }
     this._trackControllerEditor.appendBar();
+  }
+
+  /** True when a track can be added without going over the track limit. */
+  public get canAddTrack(): boolean {
+    return this.canEdit && this._trackControllerEditor.canAddTrack;
   }
 
   /** True when a staff can be added below the selected one. */

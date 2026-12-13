@@ -1,5 +1,5 @@
 import { TabUICallbacks } from "./tabui-callbacks";
-import { Score } from "./notation/model";
+import { Score, getScoreLimitViolation } from "./notation/model";
 import { NotationComponent } from "./notation/notation-component";
 import { UIComponent } from "./ui";
 import {
@@ -85,12 +85,20 @@ export class TabUIEditor {
    * @param rootDiv Dedicated empty host element
    * @param score Score model to edit
    * @param config Optional editor configuration
-   * @throws If modes, placements, layout numbers, thresholds, or sample configuration shape are invalid.
+   * @throws If modes, placements, layout numbers, thresholds, limits, or sample configuration shape are invalid, or the score exceeds the limits.
    */
   constructor(rootDiv: HTMLDivElement, score: Score, config: TabUIConfig = {}) {
     this.score = score;
     this.rootDiv = rootDiv;
     this.config = resolveTabUIConfig(config);
+    const violation = getScoreLimitViolation(
+      score.masterBars.length,
+      score.tracks.length,
+      this.config.limits
+    );
+    if (violation !== undefined) {
+      throw new Error(`TabUIEditor ${violation}`);
+    }
     this._state = TabUIEditorLifecycleState.Uninitialized;
   }
 
@@ -111,8 +119,7 @@ export class TabUIEditor {
   }
 
   private resolveResponsiveInteractionMode():
-    | ResponsiveInteractionMode
-    | undefined {
+    ResponsiveInteractionMode | undefined {
     const viewportWidth =
       this._shellComponent?.measureResponsiveViewportWidth();
     if (viewportWidth === undefined) {
