@@ -11,6 +11,10 @@ import {
 import { StringInstrumentType } from "../../../model/instrument/instrument-type";
 import { TONE_TO_MIDI } from "../../../model/instrument/tone-to-midi";
 import { NoteType, NoteValue } from "../../../model/note";
+import {
+  MAX_INSTRUMENT_FRETS_COUNT,
+  MAX_INSTRUMENT_STRINGS_COUNT,
+} from "../../../model/score-limits";
 import { ScoreSerializationError } from "../serialization-error";
 import { serializeArray } from "../serialize-array";
 import { propertyPath, SerializationPath } from "../serialization-path";
@@ -79,7 +83,7 @@ function validateInstrument(instrument: Guitar, path: SerializationPath): void {
   if (
     !Number.isInteger(instrument.stringsCount) ||
     instrument.stringsCount < 1 ||
-    instrument.stringsCount > Number.MAX_SAFE_INTEGER
+    instrument.stringsCount > MAX_INSTRUMENT_STRINGS_COUNT
   ) {
     throw new ScoreSerializationError(
       propertyPath(path, "stringsCount"),
@@ -101,7 +105,7 @@ function validateInstrument(instrument: Guitar, path: SerializationPath): void {
   if (
     !Number.isInteger(instrument.fretsCount) ||
     instrument.fretsCount < 0 ||
-    instrument.fretsCount > Number.MAX_SAFE_INTEGER
+    instrument.fretsCount > MAX_INSTRUMENT_FRETS_COUNT
   ) {
     throw new ScoreSerializationError(
       propertyPath(path, "fretsCount"),
@@ -317,10 +321,10 @@ function readInstrumentData(
     program: reader.property("program").readIntegerInRange(0, 127),
     stringsCount: reader
       .property("stringsCount")
-      .readIntegerInRange(1, Number.MAX_SAFE_INTEGER),
+      .readIntegerInRange(1, MAX_INSTRUMENT_STRINGS_COUNT),
     fretsCount: reader
       .property("fretsCount")
-      .readIntegerInRange(0, Number.MAX_SAFE_INTEGER),
+      .readIntegerInRange(0, MAX_INSTRUMENT_FRETS_COUNT),
     tuning: readTuning(reader.property("tuning")),
   };
 }

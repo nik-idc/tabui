@@ -21,6 +21,7 @@ export * from "./master-bar";
 export * from "./note";
 export * from "./note-duration";
 export * from "./score";
+export * from "./score-limits";
 export * from "./staff";
 export * from "./stroke-options";
 export * from "./technique";

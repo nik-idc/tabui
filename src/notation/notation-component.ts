@@ -85,7 +85,8 @@ export class NotationComponent {
       this._scorePlayer,
       this._editingEnabled,
       this.scoreLayoutPlanner,
-      this.config.layout.mode
+      this.config.layout.mode,
+      this.config.limits
     );
     this._renderer =
       renderer === undefined
@@ -134,7 +135,8 @@ export class NotationComponent {
       this._scorePlayer,
       this._editingEnabled,
       this.scoreLayoutPlanner,
-      this.config.layout.mode
+      this.config.layout.mode,
+      this.config.limits
     );
     newTrackController.onScoreEdited = this._scoreEditListener;
     this._trackController = newTrackController;

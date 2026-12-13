@@ -11,6 +11,15 @@ import { BendType } from "../../model/bend-type";
 import { GuitarNote } from "../../model/guitar-note";
 import { GuitarTechnique } from "../../model/guitar-technique";
 import { Score } from "../../model/score";
+import { MAX_MASTER_BAR_BEATS_COUNT } from "../../model/master-bar";
+import {
+  MAX_INSTRUMENT_FRETS_COUNT,
+  MAX_INSTRUMENT_STRINGS_COUNT,
+  ScoreLimits,
+  getScoreLimitViolation,
+  resolveScoreLimits,
+} from "../../model/score-limits";
+import { MAX_TRACK_STAVES } from "../../model/track";
 import { deserializeScore } from "../tabui/v1/deserialize-score";
 import {
   SCORE_SERIALIZATION_FORMAT,
@@ -194,7 +203,19 @@ function lengthToDuration(
   return undefined;
 }
 
-/** Splits a length in quarter notes into note values, longest first. */
+/**
+ * Longest possible bar in quarter notes: the most beats, each a whole note.
+ * Longer gaps and rests only come from broken files.
+ */
+const MAX_BAR_LENGTH =
+  MAX_MASTER_BAR_BEATS_COUNT *
+  DURATION_QUARTERS[SerializedNoteDuration.Whole][0];
+
+/**
+ * Splits a length in quarter notes into note values, longest first. Lengths
+ * over the longest possible bar are cut to it, so a broken file can't create
+ * millions of rests or loop forever on an infinite length.
+ */
 function splitLength(
   length: number
 ): { duration: SerializedNoteDuration; dots: number; length: number }[] {
@@ -203,7 +224,10 @@ function splitLength(
     dots: number;
     length: number;
   }[] = [];
-  let remaining = length;
+  if (!Number.isFinite(length)) {
+    return parts;
+  }
+  let remaining = Math.min(length, MAX_BAR_LENGTH);
   const values = Object.entries(DURATION_QUARTERS).map(
     ([duration, [numerator, denominator]]) => ({
       duration: duration as SerializedNoteDuration,
@@ -358,6 +382,8 @@ class PartReader {
   public maxFret = 0;
   public skippedVoices = 0;
   public skippedNotes = 0;
+  /** Tab staves past the most a track can have, which are not imported. */
+  public skippedStaves = 0;
 
   private readonly _tabStaves: number[] = [];
   /** TabUI voice numbers by MusicXML voice, per staff. */
@@ -417,6 +443,10 @@ class PartReader {
       }
     }
     this._tabStaves.sort((a, b) => a - b);
+    if (this._tabStaves.length > MAX_TRACK_STAVES) {
+      this.skippedStaves = this._tabStaves.length - MAX_TRACK_STAVES;
+      this._tabStaves.length = MAX_TRACK_STAVES;
+    }
     const tuning =
       this._tabStaves
         .map((staff) => readTuning(details.get(staff)))
@@ -464,7 +494,11 @@ class PartReader {
     for (const item of children(measure)) {
       switch (item.localName) {
         case "attributes": {
-          divisions = number(item, "divisions") ?? divisions;
+          // Zero or negative divisions would make every length infinite.
+          const newDivisions = number(item, "divisions");
+          if (newDivisions !== undefined && newDivisions > 0) {
+            divisions = newDivisions;
+          }
           const timeElement = child(item, "time");
           if (timeElement !== undefined) {
             const beats = (text(timeElement, "beats") ?? "")
@@ -735,7 +769,8 @@ class PartReader {
       !Number.isInteger(fret) ||
       stringNumber < 1 ||
       stringNumber > this.tuning.length ||
-      fret < 0
+      fret < 0 ||
+      fret > MAX_INSTRUMENT_FRETS_COUNT
     ) {
       this.skippedNotes++;
       return;
@@ -1315,10 +1350,16 @@ function addTechniques(score: Score, readers: PartReader[]): number {
  * supported; extract the `.musicxml` file from them first.
  *
  * Requires `DOMParser`, which browsers provide.
+ * @param limits Score size limits; omitted limits use DEFAULT_SCORE_LIMITS.
  * @throws MusicXmlImportError if the file is not valid MusicXML, uses the
- *   timewise format, or has no part with a tab staff.
+ *   timewise format, has no part with a tab staff, or exceeds the limits.
+ * @throws Error if a limit isn't a positive integer or Infinity.
  */
-export function importMusicXml(xml: string): MusicXmlImport {
+export function importMusicXml(
+  xml: string,
+  limits?: Partial<ScoreLimits>
+): MusicXmlImport {
+  const resolvedLimits = resolveScoreLimits(limits);
   if (typeof DOMParser === "undefined") {
     throw new MusicXmlImportError(
       "MusicXML import needs DOMParser, which browsers provide"
@@ -1349,11 +1390,31 @@ export function importMusicXml(xml: string): MusicXmlImport {
       );
       continue;
     }
+    if (reader.tuning.length > MAX_INSTRUMENT_STRINGS_COUNT) {
+      warnings.push(
+        `Skipped "${data?.name || "Unnamed part"}": it has more than ` +
+          `${MAX_INSTRUMENT_STRINGS_COUNT} strings.`
+      );
+      continue;
+    }
     readers.push(reader);
     parts.push(data);
   }
   if (readers.length === 0) {
     throw new MusicXmlImportError("The file has no part with a tab staff");
+  }
+  // Check before building, because every track gets a bar for every measure.
+  const measureCount = readers.reduce(
+    (max, reader) => Math.max(max, reader.measures.length),
+    0
+  );
+  const violation = getScoreLimitViolation(
+    measureCount,
+    readers.length,
+    resolvedLimits
+  );
+  if (violation !== undefined) {
+    throw new MusicXmlImportError(`The ${violation}`);
   }
 
   const masterBars = buildMasterBars(readers, warnings);
@@ -1377,7 +1438,7 @@ export function importMusicXml(xml: string): MusicXmlImport {
 
   let score: Score;
   try {
-    score = deserializeScore(serialized);
+    score = deserializeScore(serialized, resolvedLimits);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new MusicXmlImportError(`The score could not be built: ${message}`);
@@ -1393,11 +1454,22 @@ export function importMusicXml(xml: string): MusicXmlImport {
     0
   );
   if (skippedNotes > 0) {
-    warnings.push(`Skipped ${skippedNotes} notes without a string and fret.`);
+    warnings.push(
+      `Skipped ${skippedNotes} notes without a valid string and fret.`
+    );
   }
   if (skippedVoices > 0) {
     warnings.push(
       `Skipped ${skippedVoices} voices beyond the fourth on a staff.`
+    );
+  }
+  const skippedStaves = readers.reduce(
+    (sum, reader) => sum + reader.skippedStaves,
+    0
+  );
+  if (skippedStaves > 0) {
+    warnings.push(
+      `Skipped ${skippedStaves} tab staves beyond the ${MAX_TRACK_STAVES}th in a part.`
     );
   }
   if (skippedTechniques > 0) {

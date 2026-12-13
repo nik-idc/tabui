@@ -319,8 +319,7 @@ describe("mounted editor lifecycle and callbacks", () => {
     expect(
       (
         second.editor.getState().selection.cursor?.note as
-          | GuitarNote
-          | undefined
+          GuitarNote | undefined
       )?.fret
     ).toBe(5);
   });
@@ -467,5 +466,25 @@ describe("mounted editor lifecycle and callbacks", () => {
     button(root, "Pause").click();
     expect(side.inert).toBe(false);
     expect(side.getAttribute("aria-disabled")).toBe("false");
+  });
+  test("rejects a score over the limits and disables New track at the track limit", () => {
+    const { score } = createBarWithBeats([
+      { baseDuration: NoteDuration.Quarter },
+    ]);
+    score.appendMasterBar();
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+
+    expect(
+      () => new TabUIEditor(root, score, { limits: { maxMasterBarCount: 1 } })
+    ).toThrow("TabUIEditor score has 2 bars; the limit is 1");
+
+    const editor = new TabUIEditor(root, score, {
+      layout: { width: 900 },
+      limits: { maxTrackCount: 1 },
+    });
+    editors.push(editor);
+    editor.init();
+    expect(button(root, "New track").disabled).toBe(true);
   });
 });

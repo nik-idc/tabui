@@ -17,7 +17,7 @@ if [ "$#" -eq 0 ]; then
 fi
 
 engine="${CONTAINER_ENGINE:-sudo docker}"
-image="${TABUI_E2E_IMAGE:-ghcr.io/nik-idc/tabui/tabui-cicd:0.1}"
+image="${TABUI_E2E_IMAGE:-ghcr.io/nik-idc/tabui/tabui-cicd:0.2}"
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 modules="${HOME}/.cache/tabui-e2e-docker/node_modules"
 mkdir -p "$modules"

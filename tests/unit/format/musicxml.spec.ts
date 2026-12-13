@@ -449,3 +449,103 @@ describe("importMusicXml with a Guitar Pro 7 file", () => {
     expect(serializeScore(again.score)).toEqual(document);
   });
 });
+
+describe("importMusicXml with broken or oversized files", () => {
+  /** One tab part with the given measures, using six-string tab attributes. */
+  const lead = (measures: string) => musicXml([{ name: "Lead", measures }]);
+  const rest = (duration: number) =>
+    `<note><rest/><duration>${duration}</duration><voice>1</voice></note>`;
+
+  test("ignores zero divisions instead of freezing", () => {
+    const attributes = TAB_ATTRIBUTES.replace(
+      "<divisions>2</divisions>",
+      "<divisions>0</divisions>"
+    );
+
+    const { score } = importMusicXml(
+      lead(`<measure number="1">${attributes}${rest(4)}</measure>`)
+    );
+
+    expect(score.masterBars).toHaveLength(1);
+  });
+
+  test("cuts a huge rest instead of creating millions of rests", () => {
+    const xml = lead(
+      `<measure number="1">${TAB_ATTRIBUTES}${rest(1_000_000_000)}</measure>`
+    );
+
+    const started = Date.now();
+    try {
+      importMusicXml(xml);
+    } catch (error) {
+      // An overfull bar may be rejected; it must not hang or run out of memory.
+      expect(error).toBeInstanceOf(MusicXmlImportError);
+    }
+    expect(Date.now() - started).toBeLessThan(5000);
+  });
+
+  test("rejects a file with more bars than the limit", () => {
+    const measures = [1, 2, 3]
+      .map(
+        (n) => `<measure number="${n}">${TAB_ATTRIBUTES}${rest(8)}</measure>`
+      )
+      .join("");
+
+    expect(() =>
+      importMusicXml(lead(measures), { maxMasterBarCount: 2 })
+    ).toThrow("The score has 3 bars; the limit is 2");
+    expect(
+      importMusicXml(lead(measures), { maxMasterBarCount: 3 }).score.masterBars
+    ).toHaveLength(3);
+  });
+
+  test("rejects a file with more tracks than the limit", () => {
+    const measures = `<measure number="1">${TAB_ATTRIBUTES}${rest(8)}</measure>`;
+    const xml = musicXml([
+      { name: "Lead", measures },
+      { name: "Rhythm", measures },
+    ]);
+
+    expect(() => importMusicXml(xml, { maxTrackCount: 1 })).toThrow(
+      "The score has 2 tracks; the limit is 1"
+    );
+  });
+
+  test("skips a part with more than 12 strings", () => {
+    const tunings = Array.from(
+      { length: 13 },
+      (_, i) =>
+        `<staff-tuning line="${i + 1}"><tuning-step>E</tuning-step><tuning-octave>2</tuning-octave></staff-tuning>`
+    ).join("");
+    const wide = `<measure number="1"><attributes><divisions>2</divisions>
+      <clef><sign>TAB</sign></clef>
+      <staff-details><staff-lines>13</staff-lines>${tunings}</staff-details>
+    </attributes>${rest(8)}</measure>`;
+    const xml = musicXml([
+      { name: "Wide", measures: wide },
+      {
+        name: "Lead",
+        measures: `<measure number="1">${TAB_ATTRIBUTES}${rest(8)}</measure>`,
+      },
+    ]);
+
+    const { score, warnings } = importMusicXml(xml);
+
+    expect(score.tracks).toHaveLength(1);
+    expect(warnings).toContain('Skipped "Wide": it has more than 12 strings.');
+  });
+
+  test("skips notes above fret 36", () => {
+    const { score, warnings } = importMusicXml(
+      lead(
+        `<measure number="1">${TAB_ATTRIBUTES}${tabNote(1, 37)}${tabNote(1, 36)}</measure>`
+      )
+    );
+
+    const guitar = score.tracks[0].context.instrument;
+    expect("fretsCount" in guitar && guitar.fretsCount).toBe(36);
+    expect(warnings).toContain(
+      "Skipped 1 notes without a valid string and fret."
+    );
+  });
+});

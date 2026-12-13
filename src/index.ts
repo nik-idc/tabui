@@ -39,6 +39,7 @@ export * from "./notation/format/musicxml";
 export * from "./notation/model/note";
 export { NoteDuration, DURATION_TO_NAME } from "./notation/model/note-duration";
 export * from "./notation/model/score";
+export * from "./notation/model/score-limits";
 export * from "./notation/model/volume";
 export * from "./notation/format/tabui";
 export * from "./notation/model/staff";

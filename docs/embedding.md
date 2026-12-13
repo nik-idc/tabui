@@ -167,7 +167,9 @@ Import has these limits:
   staff tuning, and its notes have string and fret numbers. Other parts are
   skipped, and `warnings` says which ones. If no part has a tab staff,
   `importMusicXml()` throws `MusicXmlImportError`.
-- Up to four voices per staff are kept.
+- Up to four voices per staff and four tab staves per part are kept.
+- Parts with more than 12 strings are skipped, and notes above fret 36 are
+  skipped and counted in `warnings`.
 - Techniques that TabUI can't place, such as a slide into an open string, are
   skipped and counted in `warnings`.
 - Compressed `.mxl` files aren't supported yet. An `.mxl` file is a zip
@@ -181,6 +183,34 @@ may ignore it. MusicXML volume can't go above 0 dB, so boosted tracks are writte
 
 Guitar Pro 7 doesn't write let ring, vibrato, or strokes to MusicXML, so files
 from Guitar Pro come in without them.
+
+### Score size limits
+
+A score with a huge number of bars or tracks can freeze the page.
+TabUI limits score size by default:
+
+| Limit                      | Default |
+| -------------------------- | ------- |
+| Bars (`maxMasterBarCount`) | 5000    |
+| Tracks (`maxTrackCount`)   | 64      |
+
+`deserializeScore()` and `importMusicXml()` throw for a score over the limits.
+`TabUIEditor` throws if you pass it a score over the limits, and doesn't add
+bars, tracks, or pasted content past them.
+
+The defaults suit most apps. To raise a limit, pass the same `limits` object to
+the loader you use and to the editor:
+
+```ts
+const limits = { maxMasterBarCount: 10000 };
+
+const score = deserializeScore(JSON.parse(stored), limits);
+const editor = new TabUIEditor(root, score, { limits });
+```
+
+Each limit is a positive integer, or `Infinity` to turn it off. Some limits are
+fixed: a track has at most four staves, and an instrument has at most 12
+strings and 36 frets.
 
 ### Build a score in code
 

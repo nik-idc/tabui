@@ -94,6 +94,10 @@ These limits, on the other hand, are explicit design choices I made:
   interact.
 - **No samples are included.** If no samples are provided, playback uses
   synthesized tones.
+- **Score size is limited by default.** A score can have up to 5000 bars and
+  64 tracks, so a huge score from someone else can't freeze the page. You can
+  raise or turn off these limits. See
+  [Score size limits](docs/embedding.md#score-size-limits).
 - **Editing needs enough screen space.** TabUI checks the available width, not
   the device type. By default, viewports narrower than 1000px use view-only mode,
   and viewports narrower than 500px block interaction. So an unfolded foldable

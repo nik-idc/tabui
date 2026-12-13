@@ -16,6 +16,7 @@ import {
   NoteDuration,
   Score,
   ScoreEditor,
+  ScoreLimits,
   StrokeDirection,
   StrokeOptions,
 } from "../../../src/notation/model";
@@ -32,9 +33,12 @@ import { Staff } from "../../../src/notation/model/staff";
 import { createBarWithBeats } from "../model/helpers";
 import { required } from "../required";
 
-function deserializeError(value: unknown): ScoreSerializationError {
+function deserializeError(
+  value: unknown,
+  limits?: Partial<ScoreLimits>
+): ScoreSerializationError {
   try {
-    deserializeScore(value);
+    deserializeScore(value, limits);
   } catch (error) {
     if (error instanceof ScoreSerializationError) {
       return error;
@@ -1170,4 +1174,65 @@ describe("score serialization", () => {
       expectSerializeError(score, path);
     }
   );
+});
+
+describe("score deserialization limits", () => {
+  /** A saved score with the given bar and track counts. */
+  function documentWith(barCount: number, trackCount: number) {
+    const score = new Score();
+    for (let i = 1; i < barCount; i++) {
+      score.appendMasterBar();
+    }
+    for (let i = 1; i < trackCount; i++) {
+      score.addTrack(new Guitar(), `Track ${i + 1}`);
+    }
+    return serializeScore(score);
+  }
+
+  test("rejects more bars or tracks than the limits", () => {
+    const document = documentWith(3, 2);
+
+    expect(deserializeError(document, { maxMasterBarCount: 2 }).path).toBe(
+      "$.masterBars"
+    );
+    expect(deserializeError(document, { maxTrackCount: 1 }).path).toBe(
+      "$.tracks"
+    );
+    expect(
+      deserializeScore(document, { maxMasterBarCount: 3, maxTrackCount: 2 })
+    ).toBeInstanceOf(Score);
+    expect(
+      deserializeScore(document, {
+        maxMasterBarCount: Infinity,
+        maxTrackCount: Infinity,
+      })
+    ).toBeInstanceOf(Score);
+  });
+
+  test("rejects invalid limits", () => {
+    const document = documentWith(1, 1);
+
+    expect(() => deserializeScore(document, { maxMasterBarCount: 0 })).toThrow(
+      "Score limits maxMasterBarCount must be a positive integer or Infinity"
+    );
+    expect(() => deserializeScore(document, { maxTrackCount: 1.5 })).toThrow(
+      "Score limits maxTrackCount must be a positive integer or Infinity"
+    );
+  });
+
+  test("rejects more than four staves, 12 strings, or 36 frets", () => {
+    const staves = documentWith(1, 1);
+    const staff = staves.tracks[0].staves[0];
+    staves.tracks[0].staves.push(staff, staff, staff, staff);
+    expectDeserializeError(staves, "$.tracks[0].staves");
+
+    const strings = documentWith(1, 1);
+    const instrument = strings.tracks[0].instrument;
+    instrument.stringsCount = 13;
+    expectDeserializeError(strings, "$.tracks[0].instrument.stringsCount");
+
+    const frets = documentWith(1, 1);
+    frets.tracks[0].instrument.fretsCount = 37;
+    expectDeserializeError(frets, "$.tracks[0].instrument.fretsCount");
+  });
 });

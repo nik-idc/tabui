@@ -49,8 +49,12 @@ export default defineConfig({
   projects: browserProjects,
   webServer: {
     // Always build fresh bundles; never test a stale build or a dev server.
+    // Playwright kills the preview server without letting it remove its Vite
+    // lock file. In a container, the killed process can linger long enough
+    // for the next run to refuse to start, so skip the lock check.
+    // --strictPort still catches a server that really is running.
     command:
-      "npx vite build --mode e2e && npx vite preview --mode e2e --host 127.0.0.1 --port 4173 --strictPort --open false",
+      "npx vite build --mode e2e && npx vite preview --mode e2e --host 127.0.0.1 --port 4173 --strictPort --open false --bypass-lock",
     url: "http://127.0.0.1:4173/tabui/",
     reuseExistingServer: false,
   },
