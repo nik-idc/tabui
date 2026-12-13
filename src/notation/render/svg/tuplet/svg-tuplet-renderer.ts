@@ -153,7 +153,6 @@ export class SVGTupletRenderer implements ElementRenderer {
 
       // Set only-set-once attributes
       this._completeTupletPath.setAttribute("stroke", "var(--tu-notation-ink)");
-      this._completeTupletPath.setAttribute("stroke-width", "1");
       this._completeTupletPath.setAttribute("fill", "none");
 
       // Set id

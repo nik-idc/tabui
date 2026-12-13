@@ -28,7 +28,6 @@ test("bar numbers appear once across staves and follow insertion, deletion, undo
   });
   const renderer = new EditorSVGRenderer(viewport, controller, {
     baseUrl: "/assets",
-    variant: "light",
   });
   const numbers = () =>
     [...viewport.querySelectorAll(".tu-bar-number")].map((v) => v.textContent);
@@ -70,7 +69,7 @@ test("bar number fill uses the configured notation color", () => {
   const renderer = new SVGTrackLineInfoRenderer(
     controller,
     required(controller.trackElement.trackLineElements[0].trackLineInfoElement),
-    { baseUrl: "/assets", variant: "light" }
+    { baseUrl: "/assets" }
   );
   root.appendChild(renderer.ensureContainerGroup());
 
@@ -96,7 +95,6 @@ test("tempo callbacks resolve current bars and detach before renderer reuse", ()
     required(controller.trackElement.trackLineElements[0].trackLineInfoElement);
   const renderer = new SVGTrackLineInfoRenderer(controller, currentInfo(), {
     baseUrl: "/assets",
-    variant: "light",
   });
   renderer.render();
   const group = renderer.ensureContainerGroup();
@@ -146,7 +144,6 @@ test("guitar tuning renders once with aligned uppercase pitch classes", () => {
   );
   const renderer = new SVGGuitarTuningRenderer(controller, tuning, {
     baseUrl: "/assets",
-    variant: "light",
   });
 
   renderer.render();
@@ -221,7 +218,6 @@ test("editor renderer mounts and refreshes retained tuning after technique row c
   });
   const renderer = new EditorSVGRenderer(viewport, controller, {
     baseUrl: "/assets",
-    variant: "light",
   });
   const render = () =>
     renderer.render({
@@ -276,7 +272,6 @@ test("editor renderer keeps tuning mounted after inserting a beat through contro
   });
   const renderer = new EditorSVGRenderer(viewport, controller, {
     baseUrl: "/assets",
-    variant: "light",
   });
 
   try {
@@ -301,7 +296,6 @@ test("editor renderer keeps tuning mounted after moving right and appending a be
   });
   const renderer = new EditorSVGRenderer(viewport, controller, {
     baseUrl: "/assets",
-    variant: "light",
   });
 
   try {

@@ -1,10 +1,10 @@
 /* Page colors follow the selected editor theme (set by demo-app.ts). */
 :root {
-  --demo-text: var(--tu-font-color, var(--demo-default-text));
+  --demo-text: var(--tu-color-text, var(--demo-default-text));
   --demo-muted: color-mix(in srgb, var(--demo-text) 65%, transparent);
-  --demo-border: var(--tu-border-color, var(--demo-default-border));
-  --demo-surface: var(--tu-primary-color, var(--demo-default-surface));
-  --demo-active: var(--tu-secondary-color, var(--demo-default-active));
+  --demo-border: var(--tu-color-border, var(--demo-default-border));
+  --demo-surface: var(--tu-color-surface, var(--demo-default-surface));
+  --demo-active: var(--tu-color-surface-alt, var(--demo-default-active));
 
   /*
    * Colors until demo-app.ts applies the theme, which takes a moment in dev
@@ -31,7 +31,7 @@
 body {
   margin: 0;
   padding: 0 16px 16px;
-  background-color: var(--tu-background-color, var(--demo-default-background));
+  background-color: var(--tu-color-background, var(--demo-default-background));
   color: var(--demo-text);
   font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
 }

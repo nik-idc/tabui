@@ -26,7 +26,6 @@ test("rendered beams use the current segment and stop dispatching after detach",
   const { controller, segment } = createControllerAndSegment();
   const renderer = new SVGBeamSegmentRenderer(controller, segment, {
     baseUrl: "",
-    variant: "light",
   });
   renderer.render();
   const group = renderer.ensureContainerGroup();

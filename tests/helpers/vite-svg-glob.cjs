@@ -16,7 +16,9 @@ module.exports = ({ types }) => ({
       }
 
       const pattern = types.isStringLiteral(args[0])
-        ? args[0].value.match(/^(.*\/)\{([^}]+)\}\/\*\*\/\*\.svg$/)
+        ? args[0].value.match(
+            /^(.*\/)(?:\{([^}]+)\}|([^/{}*]+))\/\*\*\/\*\.svg$/
+          )
         : null;
       const options = types.isObjectExpression(args[1])
         ? Object.fromEntries(
@@ -36,7 +38,9 @@ module.exports = ({ types }) => ({
         );
       }
 
-      const [, prefix, folders] = pattern;
+      // Accepts "prefix/{a,b}/**/*.svg" or "prefix/a/**/*.svg".
+      const [, prefix, folderList, folder] = pattern;
+      const folders = folderList ?? folder;
       const directory = path.resolve(path.dirname(state.filename), prefix);
       const roots = folders.split(",");
       const entries = readdirSync(directory, {

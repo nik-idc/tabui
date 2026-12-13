@@ -217,7 +217,6 @@ export class SVGTabNoteRenderer implements SVGNoteRenderer {
         "stroke",
         "var(--tu-notation-selection-stroke)"
       );
-      this._selectionRectSVG.setAttribute("stroke-width", "1");
       this._selectionRectSVG.setAttribute("rx", "3");
       this._selectionRectSVG.setAttribute("ry", "3");
       this._containerGroupSVG.appendChild(this._selectionRectSVG);

@@ -1,4 +1,5 @@
 /** @jest-environment jsdom */
+import type { TabUIConfig } from "../../../src/config/tabui-config";
 import { TabUIEditor } from "../../../src/tabui-editor";
 import type { TabUIEditorEvent } from "../../../src/tabui-editor-state";
 import { PlaybackErrorCode } from "../../../src/player";
@@ -32,13 +33,19 @@ describe("mounted editor lifecycle and callbacks", () => {
     Reflect.deleteProperty(globalThis, "SVGRectElement");
     document.body.replaceChildren();
   });
-  function mount(root = document.createElement("div")) {
+  function mount(
+    root = document.createElement("div"),
+    theme?: TabUIConfig["theme"]
+  ) {
     const { score, beats } = createBarWithBeats([
       { baseDuration: NoteDuration.Quarter },
       { baseDuration: NoteDuration.Quarter },
     ]);
     document.body.appendChild(root);
-    const editor = new TabUIEditor(root, score, { layout: { width: 900 } });
+    const editor = new TabUIEditor(root, score, {
+      layout: { width: 900 },
+      theme,
+    });
     editors.push(editor);
     editor.init();
     return { editor, root, beats };
@@ -92,10 +99,11 @@ describe("mounted editor lifecycle and callbacks", () => {
   });
   test("theme values stay on the owning root and are removed on disposal", () => {
     const documentStyle = document.documentElement.style.cssText;
-    const { editor, root } = mount();
-    const { root: other } = mount();
+    const theme = { ui: { colors: { background: "#123456" } } };
+    const { editor, root } = mount(undefined, theme);
+    const { root: other } = mount(undefined, theme);
     const variables = Array.from(root.style).filter((v) => v.startsWith("--"));
-    expect(variables.length).toBeGreaterThan(0);
+    expect(variables).toEqual(["--tu-color-background"]);
     const otherStyle = other.style.cssText;
     expect(document.documentElement.style.cssText).toBe(documentStyle);
     editor.dispose();
@@ -104,6 +112,60 @@ describe("mounted editor lifecycle and callbacks", () => {
     );
     expect(other.style.cssText).toBe(otherStyle);
     expect(document.documentElement.style.cssText).toBe(documentStyle);
+  });
+  test("sets only configured theme values inline", () => {
+    const { root } = mount();
+
+    expect(Array.from(root.style).filter((v) => v.startsWith("--"))).toEqual(
+      []
+    );
+  });
+  test("setTheme replaces the inline theme and keeps undo history", () => {
+    const { editor, root, beats } = mount(undefined, {
+      ui: { colors: { background: "#123456", text: "#abcdef" } },
+    });
+    button(root, "Dot").click();
+    expect(beats[0].dots).toBe(1);
+
+    editor.setTheme({ ui: { colors: { accent: "#4f46e5" } } });
+
+    expect(root.style.getPropertyValue("--tu-color-accent")).toBe("#4f46e5");
+    expect(root.style.getPropertyValue("--tu-color-background")).toBe("");
+    expect(root.style.getPropertyValue("--tu-color-text")).toBe("");
+    expect(editor.config.theme.cssVars).toEqual({
+      "--tu-color-accent": "#4f46e5",
+    });
+    button(root, "Undo").click();
+    expect(beats[0].dots).toBe(0);
+  });
+  test("setTheme rejects an invalid theme without changing the current one", () => {
+    const { editor, root } = mount(undefined, {
+      ui: { colors: { background: "#123456" } },
+    });
+
+    expect(() => editor.setTheme({ notation: { strokeWidth: 0 } })).toThrow(
+      "--tu-notation-stroke-width"
+    );
+
+    expect(root.style.getPropertyValue("--tu-color-background")).toBe(
+      "#123456"
+    );
+  });
+  test("setTheme before init applies on init, and fails after disposal", () => {
+    const { score } = createBarWithBeats([
+      { baseDuration: NoteDuration.Quarter },
+    ]);
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    const editor = new TabUIEditor(root, score, { layout: { width: 900 } });
+    editors.push(editor);
+
+    editor.setTheme({ ui: { padding: "0" } });
+    editor.init();
+    expect(root.style.getPropertyValue("--tu-padding")).toBe("0");
+
+    editor.dispose();
+    expect(() => editor.setTheme({})).toThrow("TabUIEditor already disposed");
   });
   test("a disposed root can mount a fresh working editor without reviving old controls", () => {
     const first = mount();

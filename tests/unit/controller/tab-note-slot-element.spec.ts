@@ -34,7 +34,7 @@ function renderNote(controller: TrackController, note: GuitarNote) {
   const renderer = new SVGTabNoteRenderer(
     controller,
     getNoteElement(controller, note),
-    { baseUrl: "", variant: "light" }
+    { baseUrl: "" }
   );
 
   renderer.render();
@@ -81,7 +81,7 @@ describe("Tab note slots", () => {
     const renderer = new SVGTabNoteRenderer(
       controller,
       getNoteElement(controller, continuation),
-      { baseUrl: "", variant: "light" }
+      { baseUrl: "" }
     );
     renderer.render();
     const group = renderer.ensureContainerGroup();
@@ -158,7 +158,6 @@ describe("Tab note slots", () => {
       for (const technique of getNoteElement(wrapped, note).techniqueElements) {
         const renderer = new SVGTechniqueRenderer(wrapped, technique, {
           baseUrl: "",
-          variant: "light",
         });
         renderer.render();
         svg.append(renderer.ensureContainerGroup());

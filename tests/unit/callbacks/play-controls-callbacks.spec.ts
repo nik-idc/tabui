@@ -31,7 +31,7 @@ describe("PlayControlsDefaultCallbacks", () => {
       document.createElement("div"),
       notation,
       template,
-      { baseUrl: "", variant: "light" }
+      { baseUrl: "" }
     );
     const render = jest.fn(() => renderer.render());
     const callbacks = new PlayControlsDefaultCallbacks(

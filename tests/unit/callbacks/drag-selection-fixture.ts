@@ -69,7 +69,6 @@ function createFixture(dom: JSDOM) {
   document.body.appendChild(root);
   const renderer = new EditorSVGRenderer(root, score.controller, {
     baseUrl: "/assets",
-    variant: "light",
   });
   const owner: Pick<NotationComponent, "trackController" | "renderer"> = {
     trackController: score.controller,

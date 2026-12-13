@@ -5,7 +5,7 @@ import {
   ResolvedTabUIConfig,
   TabUISidePanelPlacement,
 } from "../../config/tabui-config";
-import { resolveAssetUrl } from "../../assets";
+import { resolveAssetUrl, setIconUrl } from "../../assets";
 
 export class SideControlsTemplateRenderer {
   readonly parentDiv: HTMLDivElement;
@@ -45,18 +45,17 @@ export class SideControlsTemplateRenderer {
     }
 
     const toggle = this.template.sidePanelToggle;
-    if (!toggle.contains(this.template.sidePanelToggleImage)) {
-      toggle.appendChild(this.template.sidePanelToggleImage);
+    if (!toggle.contains(this.template.sidePanelToggleIcon)) {
+      toggle.appendChild(this.template.sidePanelToggleIcon);
     }
     const label = `${collapsed ? "Expand" : "Collapse"} side panel`;
     const isLeft =
       this.config.panels.side.placement === TabUISidePanelPlacement.Left;
     const asset = isLeft === collapsed ? "sm-expand" : "sm-collapse";
-    this.template.sidePanelToggleImage.src = resolveAssetUrl(
-      this.config.assets,
-      `img/ui/${asset}.svg`
+    setIconUrl(
+      this.template.sidePanelToggleIcon,
+      resolveAssetUrl(this.config.assets, `img/ui/${asset}.svg`)
     );
-    this.template.sidePanelToggleImage.alt = "";
     toggle.type = "button";
     toggle.classList.add("tu-side-controls-toggle");
     toggle.title = label;

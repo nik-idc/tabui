@@ -32,13 +32,16 @@ const serialized: SerializedScoreV1 = serializeScore(score);
 const restored = deserializeScore(
   JSON.parse(JSON.stringify(serialized)) as unknown
 );
+const isDark = new URLSearchParams(location.search).get("theme") === "dark";
 const config: TabUIConfig = {
-  assets: {
-    variant:
-      new URLSearchParams(location.search).get("variant") === "dark"
-        ? "dark"
-        : "light",
-  },
+  ...(isDark
+    ? {
+        theme: {
+          ui: { colors: { background: "#1b1b1f", text: "#f5f5f5" } },
+          notation: { colors: { ink: "#f5f5f5", text: "#f5f5f5" } },
+        },
+      }
+    : {}),
   interaction: { mode: TabUIEditorMode.Edit },
   layout: { mode: TabUILayoutMode.SingleLine, width: 1200 },
   panels: {

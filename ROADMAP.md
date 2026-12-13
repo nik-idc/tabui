@@ -90,6 +90,11 @@ app is built on top of `0.5.0`, in this order.
   staves only, and no compressed `.mxl` files. Next are `.mxl` files, then
   preferably Guitar Pro (`.gp`) and MIDI too.
 
+- Unversioned score document type. Apps that store scores have to name
+  `SerializedScoreV1`, which ties their code to format version 1. Export a
+  `SerializedScore` type that always means the current version, so a new
+  format version doesn't force apps to rename types.
+
 - Examine performance bottlenecks. Some paths still result in long edits of 3
   seconds or more. It would be ideal if **no** editing path is longer than
   100ms.

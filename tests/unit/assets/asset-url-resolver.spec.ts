@@ -1,4 +1,6 @@
-import { resolveAssetUrl } from "../../../src/assets";
+/** @jest-environment jsdom */
+
+import { createIcon, resolveAssetUrl, setIconUrl } from "../../../src/assets";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -19,26 +21,12 @@ describe("asset-url-resolver", () => {
       "/tabui/img/ui/play.svg"
     );
     expect(resolveAssetUrl("/", "img/ui/play.svg")).toBe("/img/ui/play.svg");
-    expect(
-      resolveAssetUrl({ baseUrl: "/", variant: "dark" }, "/img/ui/play.svg")
-    ).toBe("/img-dark/ui/play.svg");
+    expect(resolveAssetUrl({ baseUrl: "/" }, "/img/ui/play.svg")).toBe(
+      "/img/ui/play.svg"
+    );
   });
 
-  it.each(["light", "dark"] as const)(
-    "bundles the real %s icon with an empty base url",
-    (variant) => {
-      const url = resolveAssetUrl({ baseUrl: "", variant }, "/img/ui/play.svg");
-      expect(url).toMatch(/^data:image\/svg\+xml,/);
-      const folder = variant === "dark" ? "img-dark" : "img";
-      const source = readFileSync(
-        path.resolve(__dirname, `../../../assets/${folder}/ui/play.svg`),
-        "utf8"
-      );
-      expect(decodeURIComponent(url.slice(url.indexOf(",") + 1))).toBe(source);
-    }
-  );
-
-  it("uses bundled light icons for the empty string shorthand", () => {
+  it("bundles the real icon with an empty base url", () => {
     const url = resolveAssetUrl("", "img/ui/play.svg");
     expect(url).toMatch(/^data:image\/svg\+xml,/);
     const source = readFileSync(
@@ -57,9 +45,23 @@ describe("asset-url-resolver", () => {
     ).toBe("https://example.com/icons/img/custom.svg");
   });
 
-  it("switches to the dark asset tree for dark variants", () => {
-    expect(
-      resolveAssetUrl({ baseUrl: "/tabui", variant: "dark" }, "img/ui/play.svg")
-    ).toBe("/tabui/img-dark/ui/play.svg");
+  it("sets an icon's mask image from an absolute URL", () => {
+    const icon = createIcon();
+    setIconUrl(icon, "/icons/img/ui/play.svg");
+
+    expect(icon.classList.contains("tu-icon")).toBe(true);
+    expect(icon.getAttribute("aria-hidden")).toBe("true");
+    expect(icon.style.getPropertyValue("--tu-icon-image")).toBe(
+      `url("${new URL("/icons/img/ui/play.svg", document.baseURI).href}")`
+    );
+  });
+
+  it("keeps bundled data URLs as they are and escapes quotes", () => {
+    const icon = createIcon();
+    setIconUrl(icon, 'data:image/svg+xml,<svg a="b"/>');
+
+    expect(icon.style.getPropertyValue("--tu-icon-image")).toBe(
+      'url("data:image/svg+xml,<svg a=%22b%22/>")'
+    );
   });
 });

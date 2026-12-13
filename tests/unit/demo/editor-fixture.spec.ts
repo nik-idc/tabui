@@ -172,7 +172,10 @@ describe("editor fixture and theme resolution", () => {
     ["midnight", "midnight"],
     ["obsidian", "obsidian"],
     ["paper", "paper"],
+    ["riso", "riso"],
+    ["terminal", "terminal"],
     ["contrast", "contrast"],
+    ["contrast-dark", "contrast-dark"],
     ["light", "light"],
     ["dark", "dark"],
     ["auto", "auto"],
@@ -191,14 +194,16 @@ describe("editor fixture and theme resolution", () => {
       "midnight",
       "obsidian",
       "paper",
+      "riso",
+      "terminal",
       "contrast",
+      "contrast-dark",
     ]);
   });
 
   it("returns the theme config for the selected key", () => {
     const theme = resolveEditorTheme(new URLSearchParams("theme=paper"));
 
-    expect(theme.assets?.variant).toBe("light");
     expect(theme.theme?.ui?.colors?.background).toBe("#f4efe6");
     expect(theme.theme?.notation?.fonts?.notation).toContain(
       "Cormorant Garamond"
@@ -208,8 +213,12 @@ describe("editor fixture and theme resolution", () => {
   it("resolves the auto theme from the page appearance", () => {
     const params = new URLSearchParams("theme=auto");
 
-    expect(resolveEditorTheme(params, false).assets?.variant).toBe("light");
-    expect(resolveEditorTheme(params, true).assets?.variant).toBe("dark");
+    expect(
+      resolveEditorTheme(params, false).theme?.ui?.colors?.background
+    ).toBe("#ffffff");
+    expect(resolveEditorTheme(params, true).theme?.ui?.colors?.background).toBe(
+      "#1b1b1f"
+    );
   });
 
   it("applies and replaces page theme CSS without clearing unrelated styles", () => {
@@ -222,29 +231,29 @@ describe("editor fixture and theme resolution", () => {
         root.style
       );
 
-      expect(root.style.getPropertyValue("--tu-background-color")).toBe(
+      expect(root.style.getPropertyValue("--tu-color-background")).toBe(
         "#f4efe6"
       );
-      expect(root.style.getPropertyValue("--tu-primary-color")).toBe("#fffdf8");
-      expect(root.style.getPropertyValue("--tu-secondary-color")).toBe(
+      expect(root.style.getPropertyValue("--tu-color-surface")).toBe("#fffdf8");
+      expect(root.style.getPropertyValue("--tu-color-surface-alt")).toBe(
         "#ebe2d2"
       );
-      expect(root.style.getPropertyValue("--tu-border-color")).toBe("#c8b79c");
-      expect(root.style.getPropertyValue("--tu-font-color")).toBe("#433422");
+      expect(root.style.getPropertyValue("--tu-color-border")).toBe("#c8b79c");
+      expect(root.style.getPropertyValue("--tu-color-text")).toBe("#433422");
 
       applyEditorThemeToPage(
         resolveEditorTheme(new URLSearchParams("theme=midnight"))
       );
 
-      expect(root.style.getPropertyValue("--tu-background-color")).toBe(
+      expect(root.style.getPropertyValue("--tu-color-background")).toBe(
         "#0f172a"
       );
-      expect(root.style.getPropertyValue("--tu-primary-color")).toBe("#111827");
-      expect(root.style.getPropertyValue("--tu-secondary-color")).toBe(
+      expect(root.style.getPropertyValue("--tu-color-surface")).toBe("#111827");
+      expect(root.style.getPropertyValue("--tu-color-surface-alt")).toBe(
         "#1f2937"
       );
-      expect(root.style.getPropertyValue("--tu-border-color")).toBe("#334155");
-      expect(root.style.getPropertyValue("--tu-font-color")).toBe("#e5eefb");
+      expect(root.style.getPropertyValue("--tu-color-border")).toBe("#334155");
+      expect(root.style.getPropertyValue("--tu-color-text")).toBe("#e5eefb");
       expect(root.style.getPropertyValue("--demo-host-color")).toBe("tomato");
     } finally {
       if (originalStyle === null) {

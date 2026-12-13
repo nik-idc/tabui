@@ -2,10 +2,6 @@ export function createDiv(): HTMLDivElement {
   return document.createElement("div");
 }
 
-export function createImage(): HTMLImageElement {
-  return document.createElement("img");
-}
-
 export function createLabel(): HTMLLabelElement {
   return document.createElement("label");
 }

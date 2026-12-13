@@ -586,7 +586,6 @@ describe("EditorMouseDefCallbacks", () => {
         Object.assign(notation, { trackController: controller });
         const editorRenderer = new EditorSVGRenderer(root, controller, {
           baseUrl: "/assets",
-          variant: "light",
         });
         Object.assign(notation, { renderer: editorRenderer });
         const renderers = editorRenderer.render({
@@ -807,7 +806,6 @@ describe("EditorMouseDefCallbacks", () => {
       const root = document.createElement("div");
       const renderer = new EditorSVGRenderer(root, controller, {
         baseUrl: "",
-        variant: "light",
       });
       const render = jest.fn();
       const callbacks = new EditorMouseDefCallbacks(
@@ -1212,7 +1210,6 @@ describe("EditorMouseDefCallbacks", () => {
       root.appendChild(host);
       const renderer = new EditorSVGRenderer(host, controller, {
         baseUrl: "",
-        variant: "light",
       });
       const owner = {
         renderer,
@@ -1298,7 +1295,6 @@ describe("EditorMouseDefCallbacks", () => {
         (h) =>
           new EditorSVGRenderer(h, controller, {
             baseUrl: "",
-            variant: "light",
           })
       );
       const sets = renderers.map((r) => r.render());

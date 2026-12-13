@@ -8,7 +8,7 @@ for (const theme of ["paper", "midnight"]) {
     // Compare static interaction states instead of transient transition frames.
     await page.addStyleTag({
       content:
-        "#tabui-editor .tu-icon-button, #tabui-editor .tu-icon-button img {" +
+        "#tabui-editor .tu-icon-button, #tabui-editor .tu-icon-button .tu-icon {" +
         " transition: none !important; animation: none !important; }",
     });
     const editor = page.locator("#tabui-editor");
@@ -70,7 +70,7 @@ for (const theme of ["paper", "midnight"]) {
     await expect(voice).toHaveCSS("outline-offset", focused.outlineOffset);
     expect(focused.outline).not.toContain("none");
     expect(focused.outlineWidth).toBe("2px");
-    await expect(loop.locator("img")).toHaveCSS(
+    await expect(loop.locator(".tu-icon")).toHaveCSS(
       "border-radius",
       focused.radius
     );

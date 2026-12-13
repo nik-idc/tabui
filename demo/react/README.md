@@ -54,7 +54,7 @@ setup → cleanup → setup cycle; a production-only test would miss that cycle.
 Checks cover:
 
 - Public package types and the production build.
-- Visible notation, imported CSS, and decoded light/dark icons without hosting
+- Visible notation, imported CSS, and bundled icons that follow the theme color, without hosting
   asset files.
 - Editor events updating React state, and React controls calling the editor API.
 - Parent rerenders preserving the mounted editor and its selection.

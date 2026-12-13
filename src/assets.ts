@@ -1,7 +1,7 @@
 import { normalizeAssetBaseUrl } from "./config/tabui-config";
 import type { ResolvedTabUIConfig } from "./config/tabui-config";
 
-const icons = import.meta.glob<string>("../assets/{img,img-dark}/**/*.svg", {
+const icons = import.meta.glob<string>("../assets/img/**/*.svg", {
   eager: true,
   query: "?inline",
   import: "default",
@@ -9,34 +9,15 @@ const icons = import.meta.glob<string>("../assets/{img,img-dark}/**/*.svg", {
 
 export type ResolvedAssetConfig = ResolvedTabUIConfig["assets"];
 
-function normalizeAssetPath(
-  assetConfig: ResolvedAssetConfig,
-  assetPath: string
-) {
-  const normalizedAssetPath = assetPath.replace(/^\/+/, "");
-  if (assetConfig.variant === "dark") {
-    return `img-dark/${normalizedAssetPath.replace(/^img\//, "")}`;
-  }
-
-  return normalizedAssetPath;
-}
-
 /** Resolves a bundled icon by default, or joins a custom public asset URL. */
 export function resolveAssetUrl(
   assetConfig: ResolvedAssetConfig | string,
   assetPath: string
 ): string {
-  const normalizedAssetConfig =
-    typeof assetConfig === "string"
-      ? { baseUrl: assetConfig, variant: "light" as const }
-      : assetConfig;
-  const normalizedBaseUrl = normalizeAssetBaseUrl(
-    normalizedAssetConfig.baseUrl.trim()
-  );
-  const normalizedAssetPath = normalizeAssetPath(
-    normalizedAssetConfig,
-    assetPath
-  );
+  const baseUrl =
+    typeof assetConfig === "string" ? assetConfig : assetConfig.baseUrl;
+  const normalizedBaseUrl = normalizeAssetBaseUrl(baseUrl.trim());
+  const normalizedAssetPath = assetPath.replace(/^\/+/, "");
 
   if (normalizedBaseUrl === "") {
     const bundledUrl = icons[`../assets/${normalizedAssetPath}`];
@@ -48,4 +29,26 @@ export function resolveAssetUrl(
 
   const separator = normalizedBaseUrl.endsWith("/") ? "" : "/";
   return `${normalizedBaseUrl}${separator}${normalizedAssetPath}`;
+}
+
+/** Creates an icon that a CSS mask paints in the current text color. */
+export function createIcon(): HTMLSpanElement {
+  const icon = document.createElement("span");
+  icon.classList.add("tu-icon");
+  icon.setAttribute("aria-hidden", "true");
+  return icon;
+}
+
+/**
+ * Points an icon at an image. The image works as a mask, so only its shape
+ * matters, and the icon takes the element's `color`.
+ */
+export function setIconUrl(icon: HTMLElement, url: string): void {
+  // A relative url() inside a custom property can resolve against the
+  // stylesheet instead of the page, so make it absolute first.
+  const absoluteUrl = url.startsWith("data:")
+    ? url
+    : new URL(url, document.baseURI).href;
+  const escapedUrl = absoluteUrl.replace(/["\\\n]/g, encodeURIComponent);
+  icon.style.setProperty("--tu-icon-image", `url("${escapedUrl}")`);
 }

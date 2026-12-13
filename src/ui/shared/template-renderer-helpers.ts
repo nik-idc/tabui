@@ -1,4 +1,9 @@
-import { ResolvedAssetConfig, resolveAssetUrl } from "../../assets";
+import {
+  ResolvedAssetConfig,
+  createIcon,
+  resolveAssetUrl,
+  setIconUrl,
+} from "../../assets";
 import type { MasterBar } from "../../notation/model/master-bar";
 import type { NoteType } from "../../notation/model/note";
 import type { Score } from "../../notation/model/score";
@@ -66,11 +71,10 @@ export function setImageAsset(
   alt: string,
   attrs: Record<string, string> = {}
 ): void {
-  const imageElement =
-    button.querySelector("img") ??
-    button.appendChild(document.createElement("img"));
-  imageElement.src = resolveAssetUrl(assets, assetPath);
-  imageElement.alt = "";
+  const icon =
+    button.querySelector<HTMLElement>(".tu-icon") ??
+    button.appendChild(createIcon());
+  setIconUrl(icon, resolveAssetUrl(assets, assetPath));
   button.classList.add("tu-icon-button");
   button.setAttribute("aria-label", alt);
   button.title = alt;

@@ -37,6 +37,7 @@ const guidesSidebar = [
       { text: "Features", link: "/features" },
       { text: "Keyboard shortcuts", link: "/keyboard-shortcuts" },
       { text: "Embedding TabUI", link: "/embedding" },
+      { text: "Styling TabUI", link: "/styling" },
     ],
   },
 ];

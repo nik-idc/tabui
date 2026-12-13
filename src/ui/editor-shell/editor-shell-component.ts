@@ -96,6 +96,11 @@ export class EditorShellComponent {
     return this._sidePanelCollapsed;
   }
 
+  /** Reapplies the config's theme properties to the host element. */
+  public applyTheme(): void {
+    this.templateRenderer.applyTheme();
+  }
+
   public measureAvailableWidth(): number | undefined {
     return this.templateRenderer.measureAvailableWidth();
   }

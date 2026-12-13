@@ -85,7 +85,6 @@ export function TabUI({
     }
     // Strict Mode can run setup again after cleanup. Each setup needs a fresh instance.
     const editor = new TabUIEditor(root, score, {
-      assets: { variant },
       theme: themes[variant],
       interaction: { mode: TabUIEditorMode.Edit },
       layout: { mode: TabUILayoutMode.SingleLine, width: 1200 },
