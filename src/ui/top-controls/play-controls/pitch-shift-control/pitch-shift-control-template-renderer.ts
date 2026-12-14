@@ -1,4 +1,8 @@
-import { resolveAssetUrl, type ResolvedAssetConfig } from "../../../../assets";
+import {
+  resolveAssetUrl,
+  setIconUrl,
+  type ResolvedAssetConfig,
+} from "../../../../assets";
 import {
   MAX_PITCH_SHIFT_SEMITONES,
   MIN_PITCH_SHIFT_SEMITONES,
@@ -37,8 +41,10 @@ export class PitchShiftControlTemplateRenderer {
     }
 
     const template = this._template;
-    template.image.alt = "";
-    template.image.src = resolveAssetUrl(assetsPath, "img/ui/pitch-shift.svg");
+    setIconUrl(
+      template.image,
+      resolveAssetUrl(assetsPath, "img/ui/pitch-shift.svg")
+    );
 
     template.valueElement.className = "tu-playback-pitch-shift-value";
     template.valueElement.setAttribute("data-tu-focus-notation-on-wheel", "");

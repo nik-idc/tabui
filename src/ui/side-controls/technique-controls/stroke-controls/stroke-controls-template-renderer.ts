@@ -10,7 +10,12 @@ import {
   describeStrokeAlignment,
   describeStrokeDuration,
 } from "../../../../notation/accessibility/stroke-description";
-import { resolveAssetUrl, type ResolvedAssetConfig } from "../../../../assets";
+import {
+  createIcon,
+  resolveAssetUrl,
+  setIconUrl,
+  type ResolvedAssetConfig,
+} from "../../../../assets";
 import {
   assembleDialog,
   renderOnce,
@@ -113,10 +118,12 @@ export class StrokeControlsTemplateRenderer {
     for (const mark of STROKE_DURATION_MARKS) {
       const position = strokeDurationToPosition(mark.duration);
       // The slider's value text names the mark, so the glyph is decorative.
-      const glyph = document.createElement("img");
+      const glyph = createIcon();
       const name = DURATION_TO_NAME[mark.noteDuration];
-      glyph.src = resolveAssetUrl(this.assetsPath, `img/notes/${name}.svg`);
-      glyph.alt = "";
+      setIconUrl(
+        glyph,
+        resolveAssetUrl(this.assetsPath, `img/notes/${name}.svg`)
+      );
       glyph.classList.add("tu-stroke-duration-mark");
       glyph.style.left = `${(position / STROKE_DURATION_MAX_POSITION) * 100}%`;
       this.template.durationMarkLabels.append(glyph);

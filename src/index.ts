@@ -5,6 +5,7 @@ export type {
   ResolvedPlaybackSampleConfig,
   ResolvedTabUIConfig,
   TabUIConfig,
+  TabUITheme,
 } from "./config/tabui-config";
 export {
   TabUIEditorMode,

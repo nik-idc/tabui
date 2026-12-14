@@ -1,24 +1,88 @@
 @use "sass:color";
 
+// Public theme tokens. Hosts may override any of these from their own CSS or
+// through the `theme` config. :where() keeps the specificity at zero, so a
+// host rule such as `.tu-editor { ... }` wins regardless of stylesheet order.
+// Keep this list in sync with docs/embedding.md ("Theme tokens").
+:where(.tu-editor) {
+  // Interface colors
+  --tu-color-background: #f0f0f0;
+  --tu-color-surface: #ffffff;
+  --tu-color-surface-alt: #e0e0e0;
+  --tu-color-border: #cccccc;
+  --tu-color-text: #333333;
+  --tu-color-text-muted: color-mix(
+    in srgb,
+    var(--tu-color-text) 60%,
+    transparent
+  );
+  --tu-color-hover: #d1d1d1;
+  --tu-color-applied: #21212114;
+  --tu-color-accent: var(--tu-notation-selection-stroke);
+  --tu-color-backdrop: rgb(0 0 0 / 0.35);
+  --tu-shadow-color: #000000;
+
+  // Interface shape, type, and spacing
+  --tu-radius: 8px;
+  --tu-font-family: system-ui, sans-serif;
+  --tu-font-size: 1rem;
+  --tu-score-name-font-family: var(--tu-font-family);
+  --tu-score-name-font-size: calc(var(--tu-font-size) * 2.25);
+  --tu-focus-outline: 2px solid var(--tu-color-text);
+  --tu-padding: 1rem;
+  --tu-gap: 0.5rem;
+  --tu-transition-duration: 0.3s;
+
+  // Notation
+  --tu-notation-font-family: system-ui, sans-serif;
+  --tu-notation-stroke-width: 1;
+  --tu-notation-ink: #000000;
+  --tu-notation-text: #000000;
+  --tu-notation-bar-number: color-mix(
+    in srgb,
+    var(--tu-notation-text) 55%,
+    transparent
+  );
+  --tu-notation-note-background: #ffffff;
+  --tu-notation-selection-stroke: #f97316;
+  --tu-notation-selection-fill: #ffffff80;
+  --tu-notation-selection-block-fill: #80808080;
+  --tu-notation-cursor: #7e22ce;
+  --tu-notation-danger: #dc2626;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.tu-editor) {
+    --tu-transition-duration: 0s;
+  }
+}
+
+// Icons are spans whose ::before is painted in the text color and masked by
+// the icon image, so they follow the theme. The span keeps its own box, so
+// hover and applied backgrounds still work on it.
+.tu-editor .tu-icon {
+  display: inline-block;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  vertical-align: middle;
+
+  &::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: currentColor;
+    -webkit-mask: var(--tu-icon-image) center / contain no-repeat;
+    mask: var(--tu-icon-image) center / contain no-repeat;
+  }
+}
+
+// Internal values, derived from the public tokens. Not part of the public API.
 .tu-editor {
-  --tu-background-color: #f0f0f0;
-  --tu-primary-color: #ffffff;
-  --tu-secondary-color: #e0e0e0;
-  --tu-border-color: #cccccc;
-  --tu-applied-color: #21212114;
-  --tu-font-color: #333333;
-  --tu-hover-color: #d1d1d1;
-  --tu-border-radius: 8px;
-  --tu-font-body: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  --tu-font-body-size: 1rem;
-  --tu-font-notation: "Roboto", sans-serif;
-  --tu-score-name-font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  --tu-bend-grid: #cccccc;
-  --tu-bend-curve: #000000;
-  --tu-bend-handle: #000000;
-  --tu-bend-label: #333333;
-  --tu-transition-speed: 0.3s;
-  --tu-root-grid-gap: 0.5rem;
+  --tu-bend-grid: var(--tu-color-border);
+  --tu-bend-curve: var(--tu-notation-ink);
+  --tu-bend-handle: var(--tu-notation-ink);
+  --tu-bend-label: var(--tu-color-text);
   --tu-track-columns: var(--tu-track-reorder-width) var(--tu-track-name-width)
     var(--tu-track-mix-width) var(--tu-track-mix-width)
     repeat(4, var(--tu-track-reorder-width));
@@ -43,20 +107,20 @@
   isolation: isolate;
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-columns: max-content minmax(0, 1fr);
-  gap: var(--tu-root-grid-gap);
-  padding: 1rem;
+  gap: var(--tu-gap);
+  padding: var(--tu-padding);
   height: 100%;
-  background-color: var(--tu-background-color);
-  color: var(--tu-font-color);
+  background-color: var(--tu-color-background);
+  color: var(--tu-color-text);
   scrollbar-color: color-mix(
       in srgb,
-      var(--tu-font-color) 50%,
-      var(--tu-primary-color)
+      var(--tu-color-text) 50%,
+      var(--tu-color-surface)
     )
     transparent;
-  border-radius: var(--tu-border-radius);
-  font-family: var(--tu-font-body);
-  font-size: var(--tu-font-body-size);
+  border-radius: var(--tu-radius);
+  font-family: var(--tu-font-family);
+  font-size: var(--tu-font-size);
 
   .tu-top-controls-host {
     grid-area: 1 / 1 / 2 / 3;
@@ -117,9 +181,10 @@
     align-items: stretch;
     overflow-x: hidden;
     overflow-y: auto;
-    border-radius: var(--tu-border-radius);
-    background: var(--tu-primary-color);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-radius: var(--tu-radius);
+    background: var(--tu-color-surface);
+    box-shadow: 0 2px 8px
+      color-mix(in srgb, var(--tu-shadow-color) 10%, transparent);
   }
 
   .tu-side-controls-host,
@@ -212,17 +277,17 @@
     margin: 0.5rem;
     padding: 0.25rem;
     border: none;
-    border-radius: var(--tu-border-radius);
-    background: var(--tu-primary-color);
-    color: var(--tu-font-color);
+    border-radius: var(--tu-radius);
+    background: var(--tu-color-surface);
+    color: var(--tu-color-text);
     box-shadow: none;
     box-sizing: border-box;
     cursor: pointer;
     font: inherit;
     font-weight: 700;
-    transition: all var(--tu-transition-speed) ease;
+    transition: all var(--tu-transition-duration) ease;
 
-    img {
+    .tu-icon {
       width: 100%;
       height: 100%;
       padding: 0;
@@ -230,7 +295,7 @@
     }
 
     &:hover {
-      background: var(--tu-hover-color);
+      background: var(--tu-color-hover);
       cursor: pointer;
       transform: scale(1.1);
     }
@@ -241,11 +306,20 @@
   }
 
   &.tu-side-controls-collapsed .tu-side-controls-toggle:hover {
-    background: var(--tu-hover-color);
+    background: var(--tu-color-hover);
+  }
+
+  .tu-root-svg {
+    stroke-width: var(--tu-notation-stroke-width);
+  }
+
+  // Thicker lines, such as accents and bend curves.
+  .tu-root-svg .tu-stroke-thick {
+    stroke-width: calc(var(--tu-notation-stroke-width) * 1.5);
   }
 
   .tu-root-svg text {
-    font-family: var(--tu-font-notation);
+    font-family: var(--tu-notation-font-family);
     fill: var(--tu-notation-text);
   }
 
@@ -265,9 +339,10 @@
     align-items: center;
     gap: 0.35rem;
     padding: 0.5rem 1rem;
-    border-radius: var(--tu-border-radius);
-    background: var(--tu-primary-color);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-radius: var(--tu-radius);
+    background: var(--tu-color-surface);
+    box-shadow: 0 2px 8px
+      color-mix(in srgb, var(--tu-shadow-color) 10%, transparent);
 
     .tu-show-tracks-button {
       @extend %tu-button-style;
@@ -275,18 +350,18 @@
       background: transparent;
       border-color: transparent;
       box-shadow: inset 0 0 0 1px
-        color-mix(in srgb, var(--tu-border-color) 70%, transparent);
+        color-mix(in srgb, var(--tu-color-border) 70%, transparent);
       font: inherit;
 
       &[aria-expanded="true"],
       &[aria-expanded="true"]:hover {
-        background-color: var(--tu-applied-color);
+        background-color: var(--tu-color-applied);
         box-shadow: inset 0 0 0 1px
-          color-mix(in srgb, var(--tu-border-color) 70%, transparent);
+          color-mix(in srgb, var(--tu-color-border) 70%, transparent);
       }
 
       &:hover:not(:disabled) {
-        background: var(--tu-hover-color);
+        background: var(--tu-color-hover);
       }
 
       &:disabled:hover {
@@ -343,7 +418,7 @@
           min-height: 0;
           padding: 0.2rem;
 
-          > img {
+          > .tu-icon {
             display: block;
             min-width: 0;
             min-height: 0;
@@ -398,15 +473,16 @@
         // The rows measure this box, not the scrolling list inside it. Its
         // width matches the top bar, and it has no scrollbar gutter.
         container: tu-track-overlay / inline-size;
-        border-radius: var(--tu-border-radius);
-        background: var(--tu-primary-color);
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+        border-radius: var(--tu-radius);
+        background: var(--tu-color-surface);
+        box-shadow: 0 2px 12px
+          color-mix(in srgb, var(--tu-shadow-color) 20%, transparent);
         max-block-size: min(
           calc(5 * var(--tu-track-row-height) + 4 * 0.35rem + 1rem),
-          calc(100% + var(--tu-root-grid-gap))
+          calc(100% + var(--tu-gap))
         );
         align-self: start;
-        margin-top: calc(-1 * var(--tu-root-grid-gap));
+        margin-top: calc(-1 * var(--tu-gap));
 
         .tu-track-controls {
           display: grid;
@@ -425,19 +501,19 @@
           padding: 0;
           flex-shrink: 0;
           outline: 1px solid
-            color-mix(in srgb, var(--tu-border-color) 70%, transparent);
-          border-radius: calc(var(--tu-border-radius) + 2px);
+            color-mix(in srgb, var(--tu-color-border) 70%, transparent);
+          border-radius: calc(var(--tu-radius) + 2px);
           background: transparent;
 
           &.tu-track-control-active {
             outline-color: color-mix(
               in srgb,
-              var(--tu-font-color) 50%,
-              var(--tu-border-color)
+              var(--tu-color-text) 50%,
+              var(--tu-color-border)
             );
             background: color-mix(
               in srgb,
-              var(--tu-applied-color) 45%,
+              var(--tu-color-applied) 45%,
               transparent
             );
           }
@@ -457,11 +533,11 @@
             cursor: pointer;
             font: inherit;
             transition:
-              background-color var(--tu-transition-speed),
-              transform var(--tu-transition-speed);
+              background-color var(--tu-transition-duration),
+              transform var(--tu-transition-duration);
 
             &:hover:not(:disabled) {
-              background: var(--tu-hover-color);
+              background: var(--tu-color-hover);
               transform: none;
             }
 
@@ -474,19 +550,19 @@
             height: 100%;
             justify-self: stretch;
             align-self: stretch;
-            font-size: 0.9rem;
+            font-size: calc(var(--tu-font-size) * 0.9);
             font-weight: 700;
             line-height: 1;
             text-overflow: clip;
             opacity: 0.85;
 
             &:focus-visible {
-              outline: 2px solid var(--tu-font-color);
+              outline: var(--tu-focus-outline);
               outline-offset: -2px;
             }
 
             &:active:not(:disabled) {
-              background: var(--tu-applied-color);
+              background: var(--tu-color-applied);
               transform: none;
             }
 
@@ -498,9 +574,9 @@
             &.tu-track-control-active,
             &.tu-track-control-active:hover:not(:disabled),
             &.tu-track-control-active:focus-visible {
-              background: var(--tu-applied-color);
+              background: var(--tu-color-applied);
               box-shadow: inset 0 0 0 1px
-                color-mix(in srgb, var(--tu-border-color) 70%, transparent);
+                color-mix(in srgb, var(--tu-color-border) 70%, transparent);
             }
           }
 
@@ -510,12 +586,12 @@
 
           .tu-track-move-up-button {
             grid-row: 1;
-            border-radius: calc(var(--tu-border-radius) + 2px) 0 0 0;
+            border-radius: calc(var(--tu-radius) + 2px) 0 0 0;
           }
 
           .tu-track-move-down-button {
             grid-row: 2;
-            border-radius: 0 0 0 calc(var(--tu-border-radius) + 2px);
+            border-radius: 0 0 0 calc(var(--tu-radius) + 2px);
           }
 
           .tu-track-name-input {
@@ -526,25 +602,25 @@
             box-sizing: border-box;
             padding: 0.1em 0.4rem;
             border: none;
-            border-radius: 4px;
+            border-radius: calc(var(--tu-radius) / 2);
             background: transparent;
-            color: var(--tu-font-color);
-            caret-color: var(--tu-font-color);
+            color: var(--tu-color-text);
+            caret-color: var(--tu-color-text);
             font: inherit;
             line-height: 1.2;
             transition:
-              background-color 0.15s ease,
-              box-shadow 0.15s ease;
+              background-color calc(var(--tu-transition-duration) * 0.5) ease,
+              box-shadow calc(var(--tu-transition-duration) * 0.5) ease;
 
             &:hover {
               background-color: transparent;
-              box-shadow: 0 0 0 2px var(--tu-secondary-color);
+              box-shadow: 0 0 0 2px var(--tu-color-surface-alt);
             }
 
             &:focus {
               outline: none;
               background-color: transparent;
-              box-shadow: 0 0 0 2px var(--tu-font-color);
+              box-shadow: 0 0 0 2px var(--tu-color-text);
               cursor: text;
             }
           }
@@ -557,8 +633,8 @@
             box-sizing: border-box;
             padding: 0 0.4rem;
             border: none;
-            border-radius: 4px;
-            color: var(--tu-font-color);
+            border-radius: calc(var(--tu-radius) / 2);
+            color: var(--tu-color-text);
             overflow: hidden;
             background: transparent;
             font: inherit;
@@ -569,7 +645,7 @@
           }
 
           &:focus-visible {
-            outline: 2px solid var(--tu-font-color);
+            outline: var(--tu-focus-outline);
             outline-offset: 2px;
           }
 
@@ -659,38 +735,38 @@
       width: auto;
     }
 
-    .tu-play-controls img,
+    .tu-play-controls .tu-icon,
     .tu-new-track-button {
-      border-radius: var(--tu-border-radius);
+      border-radius: var(--tu-radius);
     }
 
     .tu-track-selector {
       padding: 0.5rem 1rem;
-      border: 1px solid var(--tu-border-color);
-      border-radius: var(--tu-border-radius);
-      background-color: var(--tu-secondary-color);
+      border: 1px solid var(--tu-color-border);
+      border-radius: var(--tu-radius);
+      background-color: var(--tu-color-surface-alt);
       cursor: pointer;
-      transition: background-color var(--tu-transition-speed);
+      transition: background-color var(--tu-transition-duration);
 
       &:hover {
-        background-color: var(--tu-hover-color);
+        background-color: var(--tu-color-hover);
       }
     }
 
-    img {
+    .tu-icon {
       width: var(--tu-top-button-size);
       height: var(--tu-top-button-size);
-      transition: all var(--tu-transition-speed) ease;
+      transition: all var(--tu-transition-duration) ease;
       border-radius: 50%;
 
       &.tu-track-control-active {
-        background: var(--tu-applied-color);
+        background: var(--tu-color-applied);
         box-shadow: inset 0 0 0 1px
-          color-mix(in srgb, var(--tu-border-color) 70%, transparent);
+          color-mix(in srgb, var(--tu-color-border) 70%, transparent);
       }
 
       &:hover {
-        background: var(--tu-hover-color);
+        background: var(--tu-color-hover);
         cursor: pointer;
         transform: scale(1.1);
       }
@@ -702,17 +778,18 @@
   }
 
   > .tu-top-controls-host:has(.tu-show-tracks-button[aria-expanded="true"]) {
-    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 -2px 8px
+      color-mix(in srgb, var(--tu-shadow-color) 10%, transparent);
   }
 
   > .tu-top-controls-host:has(.tu-show-tracks-button[aria-expanded="true"])
     > .tu-top-controls {
-    border-radius: var(--tu-border-radius) var(--tu-border-radius) 0 0;
+    border-radius: var(--tu-radius) var(--tu-radius) 0 0;
   }
 
   > .tu-top-controls-host:has(.tu-show-tracks-button[aria-expanded="true"])
     ~ .tu-track-controls-overlay {
-    border-radius: 0 0 var(--tu-border-radius) var(--tu-border-radius);
+    border-radius: 0 0 var(--tu-radius) var(--tu-radius);
     clip-path: inset(0 -1rem -1rem);
   }
 
@@ -722,27 +799,29 @@
     bottom: 0;
     align-self: end;
     margin-top: 0;
-    margin-bottom: calc(-1 * var(--tu-root-grid-gap));
-    border-radius: var(--tu-border-radius) var(--tu-border-radius) 0 0;
-    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.2);
+    margin-bottom: calc(-1 * var(--tu-gap));
+    border-radius: var(--tu-radius) var(--tu-radius) 0 0;
+    box-shadow: 0 -2px 12px
+      color-mix(in srgb, var(--tu-shadow-color) 20%, transparent);
     clip-path: inset(-1rem -1rem 0);
   }
 
   &.tu-score-panel-bottom
     > .tu-top-controls-host:has(.tu-show-tracks-button[aria-expanded="true"]) {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 8px
+      color-mix(in srgb, var(--tu-shadow-color) 10%, transparent);
   }
 
   &.tu-score-panel-bottom
     > .tu-top-controls-host:has(.tu-show-tracks-button[aria-expanded="true"])
     > .tu-top-controls {
-    border-radius: 0 0 var(--tu-border-radius) var(--tu-border-radius);
+    border-radius: 0 0 var(--tu-radius) var(--tu-radius);
   }
 
   &.tu-score-panel-bottom
     > .tu-top-controls-host:has(.tu-show-tracks-button[aria-expanded="true"])
     ~ .tu-track-controls-overlay {
-    border-radius: var(--tu-border-radius) var(--tu-border-radius) 0 0;
+    border-radius: var(--tu-radius) var(--tu-radius) 0 0;
     clip-path: inset(-1rem -1rem 0);
   }
 
@@ -753,7 +832,7 @@
     box-sizing: border-box;
     height: fit-content;
     padding: 1rem;
-    border-radius: var(--tu-border-radius);
+    border-radius: var(--tu-radius);
     background: transparent;
     box-shadow: none;
 
@@ -804,7 +883,7 @@
     .tu-technique-controls {
       margin-bottom: 1rem;
       padding-bottom: 1rem;
-      border-bottom: 1px solid var(--tu-secondary-color);
+      border-bottom: 1px solid var(--tu-color-surface-alt);
     }
 
     .tu-control-section {
@@ -839,16 +918,16 @@
       margin-top: 0.1rem;
     }
 
-    img {
+    .tu-icon {
       width: 2.4rem;
       height: 2.4rem;
       padding: 0.25rem;
       box-sizing: border-box;
-      border-radius: var(--tu-border-radius);
-      transition: all var(--tu-transition-speed) ease;
+      border-radius: var(--tu-radius);
+      transition: all var(--tu-transition-duration) ease;
 
       &:hover {
-        background: var(--tu-hover-color);
+        background: var(--tu-color-hover);
         cursor: pointer;
         transform: scale(1.1);
       }
@@ -881,9 +960,9 @@
       border: none;
       outline: none;
       background: transparent;
-      color: var(--tu-font-color);
-      caret-color: var(--tu-font-color);
-      border-radius: 0.25rem;
+      color: var(--tu-color-text);
+      caret-color: var(--tu-color-text);
+      border-radius: calc(var(--tu-radius) / 2);
       font: inherit;
       line-height: 1.2;
       text-align: center;
@@ -892,24 +971,23 @@
       overflow: hidden;
       overflow-wrap: anywhere;
       transition:
-        background-color 0.15s ease,
-        box-shadow 0.15s ease;
+        background-color calc(var(--tu-transition-duration) * 0.5) ease,
+        box-shadow calc(var(--tu-transition-duration) * 0.5) ease;
 
       @supports not (field-sizing: content) {
         width: 100%;
       }
 
       &::placeholder {
-        color: var(--tu-font-color);
-        opacity: 0.5;
+        color: var(--tu-color-text-muted);
       }
 
       &:hover {
-        box-shadow: 0 0 0 2px var(--tu-secondary-color);
+        box-shadow: 0 0 0 2px var(--tu-color-surface-alt);
       }
 
       &:focus {
-        box-shadow: 0 0 0 2px var(--tu-font-color);
+        box-shadow: 0 0 0 2px var(--tu-color-text);
         cursor: text;
       }
 
@@ -946,16 +1024,17 @@
     grid-area: 2 / 2 / 3 / 3;
     min-width: 0;
     box-sizing: border-box;
-    background: var(--tu-primary-color);
-    border-radius: var(--tu-border-radius);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    background: var(--tu-color-surface);
+    border-radius: var(--tu-radius);
+    box-shadow: 0 2px 8px
+      color-mix(in srgb, var(--tu-shadow-color) 10%, transparent);
     overflow-x: hidden;
     overflow-y: scroll;
     scrollbar-gutter: stable;
     min-height: 0;
 
     &:focus-visible {
-      outline: 2px solid var(--tu-font-color);
+      outline: var(--tu-focus-outline);
       outline-offset: -2px;
     }
 
@@ -982,9 +1061,10 @@
     justify-self: center;
     max-width: 28rem;
     padding: 1.5rem;
-    border-radius: var(--tu-border-radius);
-    background: var(--tu-primary-color);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-radius: var(--tu-radius);
+    background: var(--tu-color-surface);
+    box-shadow: 0 2px 8px
+      color-mix(in srgb, var(--tu-shadow-color) 10%, transparent);
     font-weight: 600;
     text-align: center;
   }
@@ -1145,7 +1225,7 @@
         .tu-tuplet-text {
           padding: 0.1875rem;
           text-align: center;
-          font-size: 1.25rem;
+          font-size: calc(var(--tu-font-size) * 1.25);
         }
 
         .tu-tuplet-input {
@@ -1192,7 +1272,7 @@
         .tu-fret-text {
           padding: 0.1875rem;
           text-align: center;
-          font-size: 1.25rem;
+          font-size: calc(var(--tu-font-size) * 1.25);
         }
 
         .tu-fret-value-control {
@@ -1292,8 +1372,8 @@
         gap: 2rem;
         margin: 0;
         padding: 0.5rem 0.75rem;
-        border: 1px solid var(--tu-border-color);
-        border-radius: var(--tu-border-radius);
+        border: 1px solid var(--tu-color-border);
+        border-radius: var(--tu-radius);
 
         label {
           display: flex;
@@ -1313,25 +1393,25 @@
           width: 1.125rem;
           height: 1.125rem;
           margin: 0;
-          border: 2px solid var(--tu-font-color);
+          border: 2px solid var(--tu-color-text);
           border-radius: 50%;
-          background: var(--tu-font-color);
+          background: var(--tu-color-text);
           box-shadow:
-            inset 0 0 0 var(--tu-radio-gap) var(--tu-primary-color),
+            inset 0 0 0 var(--tu-radio-gap) var(--tu-color-surface),
             var(--tu-radio-halo);
           cursor: pointer;
-          transition: box-shadow 120ms ease;
+          transition: box-shadow calc(var(--tu-transition-duration) * 0.4) ease;
 
           &:checked {
             --tu-radio-gap: 0.1875rem;
           }
 
           &:hover:not(:disabled) {
-            --tu-radio-halo: 0 0 0 4px var(--tu-applied-color);
+            --tu-radio-halo: 0 0 0 4px var(--tu-color-applied);
           }
 
           &:focus-visible {
-            outline: 2px solid var(--tu-font-color);
+            outline: var(--tu-focus-outline);
             outline-offset: 2px;
           }
         }
@@ -1410,9 +1490,9 @@
       place-items: center;
       min-height: 2.25rem;
       padding: 0 0.75rem;
-      border: 2px solid var(--tu-border-color);
-      border-radius: var(--tu-border-radius);
-      background-color: var(--tu-primary-color);
+      border: 2px solid var(--tu-color-border);
+      border-radius: var(--tu-radius);
+      background-color: var(--tu-color-surface);
       font-variant-numeric: tabular-nums;
       font-weight: 600;
       user-select: none;
@@ -1470,7 +1550,7 @@
         .tu-repeat-count-text {
           padding: 0.1875rem;
           text-align: center;
-          font-size: 1.25rem;
+          font-size: calc(var(--tu-font-size) * 1.25);
         }
 
         .tu-repeat-count-value-control {
@@ -1526,7 +1606,7 @@
         .tu-time-sig-text {
           padding: 0.1875rem;
           text-align: center;
-          font-size: 1.25rem;
+          font-size: calc(var(--tu-font-size) * 1.25);
 
           .tu-time-sig-scope {
             white-space: nowrap;
@@ -1587,7 +1667,7 @@
         .tu-tempo-text {
           padding: 0.1875rem;
           text-align: center;
-          font-size: 1.25rem;
+          font-size: calc(var(--tu-font-size) * 1.25);
         }
 
         .tu-tempo-input {
@@ -1649,10 +1729,10 @@
           justify-content: space-between;
           margin-bottom: 0.625rem;
 
-          img {
+          .tu-icon {
             width: 4.6875rem;
             height: 4.6875rem;
-            border-radius: 20px;
+            border-radius: calc(var(--tu-radius) * 2.5);
           }
         }
 
@@ -1736,8 +1816,8 @@
           }
 
           .tu-nt-tuning-string-label {
-            font-size: 0.6875rem;
-            opacity: 0.75;
+            font-size: calc(var(--tu-font-size) * 0.6875);
+            color: var(--tu-color-text-muted);
           }
 
           .tu-nt-tuning-note {
@@ -1802,7 +1882,7 @@
         .tu-yes-no-text {
           padding: 0.1875rem;
           text-align: center;
-          font-size: 1.25rem;
+          font-size: calc(var(--tu-font-size) * 1.25);
         }
       }
 
@@ -1843,10 +1923,10 @@
           justify-content: space-between;
           margin-bottom: 0.625rem;
 
-          img {
+          .tu-icon {
             width: 4.6875rem;
             height: 4.6875rem;
-            border-radius: 20px;
+            border-radius: calc(var(--tu-radius) * 2.5);
           }
         }
 
@@ -1899,8 +1979,8 @@
           }
 
           .tu-ts-tuning-string-label {
-            font-size: 0.6875rem;
-            opacity: 0.75;
+            font-size: calc(var(--tu-font-size) * 0.6875);
+            color: var(--tu-color-text-muted);
           }
 
           .tu-ts-tuning-note {
@@ -1962,7 +2042,7 @@
 %tu-modal-dialog {
   border: none;
   padding: 0;
-  color: var(--tu-font-color);
+  color: var(--tu-color-text);
 
   &:not([open]) {
     display: none;
@@ -1973,7 +2053,7 @@
     inset: 0;
     display: flex;
     overflow: auto;
-    background: rgba(0, 0, 0, 0.35);
+    background: var(--tu-color-backdrop);
 
     > :first-child {
       margin: auto;
@@ -1989,9 +2069,10 @@
 
 %tu-modal-dialog-content {
   padding: 1.5rem;
-  border-radius: var(--tu-border-radius);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-  background-color: var(--tu-primary-color);
+  border-radius: var(--tu-radius);
+  box-shadow: 0 4px 15px
+    color-mix(in srgb, var(--tu-shadow-color) 20%, transparent);
+  background-color: var(--tu-color-surface);
   color: inherit;
 }
 
@@ -2000,16 +2081,16 @@
   align-items: center;
   height: 1.875rem;
   overflow: visible;
-  border: 1px solid var(--tu-border-color);
-  border-radius: 0.35rem;
-  background: var(--tu-primary-color);
-  font-family: var(--tu-font-body);
+  border: 1px solid var(--tu-color-border);
+  border-radius: calc(var(--tu-radius) / 2);
+  background: var(--tu-color-surface);
+  font-family: var(--tu-font-family);
 
   .tu-playback-pitch-shift-value {
     min-width: 2.2rem;
     padding: 0 0.2rem;
-    color: var(--tu-font-color);
-    font-family: var(--tu-font-body);
+    color: var(--tu-color-text);
+    font-family: var(--tu-font-family);
     text-align: center;
     white-space: nowrap;
   }
@@ -2019,7 +2100,7 @@
     flex-direction: column;
     height: 100%;
     margin-left: 0.25rem;
-    border-left: 1px solid var(--tu-border-color);
+    border-left: 1px solid var(--tu-color-border);
   }
 
   .tu-playback-pitch-shift-buttons button {
@@ -2027,20 +2108,20 @@
     flex: 1;
     padding: 0;
     border: 0;
-    color: var(--tu-font-color);
+    color: var(--tu-color-text);
     background: transparent;
-    font-size: 0.75rem;
+    font-size: calc(var(--tu-font-size) * 0.75);
     font-family: inherit;
     line-height: 1;
     cursor: pointer;
 
     &:hover:not(:disabled),
     &:focus-visible {
-      background: var(--tu-hover-color);
+      background: var(--tu-color-hover);
     }
 
     &:disabled {
-      color: var(--tu-secondary-color);
+      color: var(--tu-color-surface-alt);
       cursor: default;
     }
   }
@@ -2048,15 +2129,15 @@
 
 %tu-button-style {
   padding: 0.5rem 1rem;
-  border: 1px solid var(--tu-border-color);
-  border-radius: var(--tu-border-radius);
-  background-color: var(--tu-secondary-color);
-  color: var(--tu-font-color);
+  border: 1px solid var(--tu-color-border);
+  border-radius: var(--tu-radius);
+  background-color: var(--tu-color-surface-alt);
+  color: var(--tu-color-text);
   cursor: pointer;
-  transition: background-color var(--tu-transition-speed);
+  transition: background-color var(--tu-transition-duration);
 
   &:hover {
-    background-color: var(--tu-hover-color);
+    background-color: var(--tu-color-hover);
   }
 
   &:disabled {
@@ -2065,7 +2146,7 @@
   }
 
   &:disabled:hover {
-    background-color: var(--tu-secondary-color);
+    background-color: var(--tu-color-surface-alt);
   }
 }
 
@@ -2080,17 +2161,17 @@
 
 %tu-input-number-style {
   padding: 0.3125rem;
-  border: 2px solid var(--tu-border-color);
-  border-radius: 5px;
-  background-color: var(--tu-primary-color);
-  color: var(--tu-font-color);
-  caret-color: var(--tu-font-color);
+  border: 2px solid var(--tu-color-border);
+  border-radius: calc(var(--tu-radius) / 2);
+  background-color: var(--tu-color-surface);
+  color: var(--tu-color-text);
+  caret-color: var(--tu-color-text);
   font: inherit;
 
   &:focus {
     outline: none;
-    border-color: var(--tu-notation-selection-stroke);
-    box-shadow: 0 0 0 2px var(--tu-applied-color);
+    border-color: var(--tu-color-accent);
+    box-shadow: 0 0 0 2px var(--tu-color-applied);
   }
 }
 
@@ -2101,17 +2182,17 @@
 }
 
 .tu-applied-img {
-  background-color: var(--tu-applied-color);
-  border-radius: var(--tu-border-radius);
+  background-color: var(--tu-color-applied);
+  border-radius: var(--tu-radius);
   box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--tu-border-color) 70%, transparent);
+    color-mix(in srgb, var(--tu-color-border) 70%, transparent);
 }
 
 .tu-editor .tu-applied-button {
-  background-color: var(--tu-applied-color);
+  background-color: var(--tu-color-applied);
   border-color: transparent;
   box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--tu-border-color) 70%, transparent);
+    color-mix(in srgb, var(--tu-color-border) 70%, transparent);
 }
 
 .tu-voice-button {
@@ -2125,18 +2206,18 @@
   min-width: 1.25rem;
   margin-inline: 0.2rem;
   cursor: pointer;
-  transition: all var(--tu-transition-speed) ease;
+  transition: all var(--tu-transition-duration) ease;
 
   &:hover {
-    background: var(--tu-hover-color);
+    background: var(--tu-color-hover);
     transform: scale(1.1);
   }
 }
 
 .tu-voice-button.tu-applied-img {
-  background: var(--tu-applied-color);
+  background: var(--tu-color-applied);
   box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--tu-border-color) 70%, transparent);
+    color-mix(in srgb, var(--tu-color-border) 70%, transparent);
 }
 
 .tu-disabled-img {
@@ -2151,12 +2232,8 @@
 }
 
 .tu-editor input[type="range"] {
-  --tu-range-fill: var(--tu-font-color);
-  --tu-range-rail: color-mix(
-    in srgb,
-    var(--tu-font-color) 18%,
-    var(--tu-primary-color)
-  );
+  --tu-range-fill: var(--tu-color-text);
+  --tu-range-rail: var(--tu-color-border);
   appearance: none;
   height: 2rem;
   margin-block: 0;
@@ -2193,10 +2270,11 @@
     border: 0;
     border-radius: 50%;
     background: var(--tu-range-fill);
-    box-shadow: 0 1px 4px #00000030;
+    box-shadow: 0 1px 4px
+      color-mix(in srgb, var(--tu-shadow-color) 19%, transparent);
     transition:
-      transform 120ms ease,
-      box-shadow 120ms ease;
+      transform calc(var(--tu-transition-duration) * 0.4) ease,
+      box-shadow calc(var(--tu-transition-duration) * 0.4) ease;
   }
 
   &::-moz-range-thumb {
@@ -2206,10 +2284,11 @@
     border: 0;
     border-radius: 50%;
     background: var(--tu-range-fill);
-    box-shadow: 0 1px 4px #00000030;
+    box-shadow: 0 1px 4px
+      color-mix(in srgb, var(--tu-shadow-color) 19%, transparent);
     transition:
-      transform 120ms ease,
-      box-shadow 120ms ease;
+      transform calc(var(--tu-transition-duration) * 0.4) ease,
+      box-shadow calc(var(--tu-transition-duration) * 0.4) ease;
   }
 
   &:hover:not(:disabled)::-webkit-slider-thumb {
@@ -2221,15 +2300,15 @@
   }
 
   &:active:not(:disabled)::-webkit-slider-thumb {
-    box-shadow: 0 0 0 4px var(--tu-applied-color);
+    box-shadow: 0 0 0 4px var(--tu-color-applied);
   }
 
   &:active:not(:disabled)::-moz-range-thumb {
-    box-shadow: 0 0 0 4px var(--tu-applied-color);
+    box-shadow: 0 0 0 4px var(--tu-color-applied);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--tu-font-color);
+    outline: var(--tu-focus-outline);
     outline-offset: 3px;
   }
 
@@ -2260,16 +2339,16 @@
   // min-height: 40px;
   padding: 0;
   border: 0;
-  border-radius: var(--tu-border-radius);
+  border-radius: var(--tu-radius);
   background: transparent;
   color: inherit;
   cursor: pointer;
   transition:
-    background-color var(--tu-transition-speed),
-    transform var(--tu-transition-speed);
+    background-color var(--tu-transition-duration),
+    transform var(--tu-transition-duration);
 
   &:hover:not(:disabled) {
-    background: var(--tu-hover-color);
+    background: var(--tu-color-hover);
     transform: scale(1.1);
   }
 
@@ -2277,7 +2356,7 @@
     cursor: not-allowed;
   }
 
-  > img {
+  > .tu-icon {
     width: 2rem;
     height: 2rem;
     border-radius: inherit;
@@ -2293,9 +2372,9 @@
   &[aria-pressed="true"],
   &.tu-applied-img,
   &.tu-track-control-active {
-    background: var(--tu-applied-color);
+    background: var(--tu-color-applied);
     box-shadow: inset 0 0 0 1px
-      color-mix(in srgb, var(--tu-border-color) 70%, transparent);
+      color-mix(in srgb, var(--tu-color-border) 70%, transparent);
   }
 }
 
@@ -2316,7 +2395,7 @@
     .tu-applied-button,
     .tu-track-control-active
   ):focus-visible {
-  outline: 2px solid var(--tu-font-color);
+  outline: var(--tu-focus-outline);
   outline-offset: 2px;
 }
 
@@ -2329,7 +2408,7 @@
   min-height: 2.4rem;
   padding: 0.25rem;
 
-  > img {
+  > .tu-icon {
     width: 100%;
     height: 100%;
   }
@@ -2349,11 +2428,11 @@
   width: max-content;
   max-width: min(18rem, 90vw);
   padding: 0.3rem 0.45rem;
-  border: 1px solid var(--tu-border-color);
-  border-radius: var(--tu-border-radius);
-  background: var(--tu-primary-color);
-  color: var(--tu-font-color);
-  font-size: 0.75rem;
+  border: 1px solid var(--tu-color-border);
+  border-radius: var(--tu-radius);
+  background: var(--tu-color-surface);
+  color: var(--tu-color-text);
+  font-size: calc(var(--tu-font-size) * 0.75);
   font-weight: 400;
   line-height: 1.2;
   white-space: normal;
@@ -2397,10 +2476,10 @@
   overflow: visible;
   clip-path: none;
   white-space: normal;
-  border: 2px solid var(--tu-font-color);
-  border-radius: var(--tu-border-radius);
-  background: var(--tu-primary-color);
-  color: var(--tu-font-color);
+  border: 2px solid var(--tu-color-text);
+  border-radius: var(--tu-radius);
+  background: var(--tu-color-surface);
+  color: var(--tu-color-text);
 }
 .tu-editor .tu-time-signature,
 .tu-editor .tu-tempo,

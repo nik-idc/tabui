@@ -10,6 +10,7 @@ check your installed package's declarations and comments.
 
 - [Embedding guide](/embedding): installation, configuration, lifecycle,
   events, and saving scores.
+- [Styling guide](/styling): theme tokens, runtime themes, and icons.
 - [Framework examples](/embedding#framework-integration): React, Angular, and
   Vue integration.
 - [Keyboard shortcuts](/keyboard-shortcuts).

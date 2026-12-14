@@ -22,7 +22,6 @@ test("retained note DOM follows rebuilt elements and renders later edits", () =>
   });
   const renderer = new EditorSVGRenderer(viewport, controller, {
     baseUrl: "/assets",
-    variant: "light",
   });
   const render = () =>
     renderer.render({
@@ -91,7 +90,6 @@ test("hides and restores the selection overlay during playback", () => {
   });
   const renderer = new EditorSVGRenderer(viewport, controller, {
     baseUrl: "/assets",
-    variant: "light",
   });
   const render = () =>
     renderer.render({
@@ -137,7 +135,6 @@ test("renders, redraws, and removes a stroke with the beat's notation", () => {
   });
   const renderer = new EditorSVGRenderer(viewport, controller, {
     baseUrl: "/assets",
-    variant: "light",
   });
   const render = () =>
     renderer.render({

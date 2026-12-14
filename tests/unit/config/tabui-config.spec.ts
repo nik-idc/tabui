@@ -12,7 +12,6 @@ describe("tabui-config", () => {
     const config = resolveTabUIConfig();
 
     expect(config.assets.baseUrl).toBe("");
-    expect(config.assets.variant).toBe("light");
     expect(config.interaction.mode).toBe(TabUIEditorMode.Edit);
     expect(config.playback).toEqual({ preloadAudio: false, samples: {} });
     expect(config.panels).toEqual({
@@ -27,14 +26,8 @@ describe("tabui-config", () => {
         initiallyCollapsed: false,
       },
     });
-    expect(config.theme.cssVars["--tu-background-color"]).toBe("#f0f0f0");
-    expect(config.theme.cssVars["--tu-font-body"]).toContain("Segoe UI");
-    expect(config.theme.cssVars["--tu-font-notation"]).toContain("Roboto");
-    expect(config.theme.cssVars["--tu-score-name-font-size"]).toBe("2.25rem");
-    expect(config.theme.cssVars["--tu-notation-ink"]).toBe("#000000");
-    expect(config.theme.cssVars["--tu-notation-bar-number"]).toBe(
-      "color-mix(in srgb, var(--tu-notation-text) 55%, transparent)"
-    );
+    // Defaults live in the stylesheet, so an empty theme sets no properties.
+    expect(config.theme.cssVars).toEqual({});
     expect(config.layout).toEqual({
       mode: TabUILayoutMode.Wrapped,
       width: undefined,
@@ -52,7 +45,6 @@ describe("tabui-config", () => {
     const config = resolveTabUIConfig({
       assets: {
         baseUrl: "/tabui/",
-        variant: "dark",
       },
       theme: {
         ui: {
@@ -86,33 +78,19 @@ describe("tabui-config", () => {
     });
 
     expect(config.assets.baseUrl).toBe("/tabui");
-    expect(config.assets.variant).toBe("dark");
-    expect(config.theme.cssVars["--tu-background-color"]).toBe("#111111");
-    expect(config.theme.cssVars["--tu-font-color"]).toBe("#eeeeee");
-    expect(config.theme.cssVars["--tu-bend-label"]).toBe("#eeeeee");
-    expect(config.theme.cssVars["--tu-primary-color"]).toBe("#ffffff");
-    expect(config.theme.cssVars["--tu-font-body"]).toBe("Inter, sans-serif");
-    expect(config.theme.cssVars["--tu-font-body-size"]).toBe("1.1rem");
-    expect(config.theme.cssVars["--tu-score-name-font-family"]).toBe(
-      "Georgia, serif"
-    );
-    expect(config.theme.cssVars["--tu-score-name-font-size"]).toBe("2rem");
-    const defaultSizeConfig = resolveTabUIConfig({
-      theme: { ui: { fonts: { default: { size: "1.25rem" } } } },
+    expect(config.theme.cssVars).toEqual({
+      "--tu-color-background": "#111111",
+      "--tu-color-text": "#eeeeee",
+      "--tu-font-family": "Inter, sans-serif",
+      "--tu-font-size": "1.1rem",
+      "--tu-score-name-font-family": "Georgia, serif",
+      "--tu-score-name-font-size": "2rem",
+      "--tu-radius": "12px",
+      "--tu-notation-ink": "#f8fafc",
+      "--tu-notation-bar-number": "#64748b",
+      "--tu-notation-note-background": "#020617",
+      "--tu-notation-font-family": "Bravura, serif",
     });
-    expect(defaultSizeConfig.theme.cssVars["--tu-score-name-font-size"]).toBe(
-      "1.25rem"
-    );
-    expect(config.theme.cssVars["--tu-font-notation"]).toBe("Bravura, serif");
-    expect(config.theme.cssVars["--tu-border-radius"]).toBe("12px");
-    expect(config.theme.cssVars["--tu-notation-ink"]).toBe("#f8fafc");
-    expect(config.theme.cssVars["--tu-bend-curve"]).toBe("#f8fafc");
-    expect(config.theme.cssVars["--tu-bend-handle"]).toBe("#f8fafc");
-    expect(config.theme.cssVars["--tu-notation-text"]).toBe("#000000");
-    expect(config.theme.cssVars["--tu-notation-bar-number"]).toBe("#64748b");
-    expect(config.theme.cssVars["--tu-notation-note-background"]).toBe(
-      "#020617"
-    );
   });
 
   it("keeps caller input and separately resolved configuration independent", () => {
@@ -131,7 +109,7 @@ describe("tabui-config", () => {
     expect(input.assets.baseUrl).toBe(" /icons/ ");
     expect(first.assets.baseUrl).toBe("/icons");
     first.assets.baseUrl = "/changed";
-    first.theme.cssVars["--tu-background-color"] = "#abcdef";
+    first.theme.cssVars["--tu-color-background"] = "#abcdef";
     const firstSample = first.playback.samples[ElectricGuitarTone.Clean];
     if (firstSample === undefined) {
       throw new Error("Expected the configured clean sample");
@@ -139,7 +117,7 @@ describe("tabui-config", () => {
     firstSample.url = "/changed.wav";
 
     expect(second.assets.baseUrl).toBe("/icons");
-    expect(second.theme.cssVars["--tu-background-color"]).toBe("#123456");
+    expect(second.theme.cssVars["--tu-color-background"]).toBe("#123456");
     expect(second.playback.samples[ElectricGuitarTone.Clean]?.url).toBe(
       "/samples/clean.wav"
     );
@@ -147,9 +125,9 @@ describe("tabui-config", () => {
     expect(input.playback.samples[ElectricGuitarTone.Clean].url).toBe(
       "/samples/clean.wav"
     );
-    expect(resolveTabUIConfig().theme.cssVars["--tu-background-color"]).toBe(
-      "#f0f0f0"
-    );
+    expect(
+      resolveTabUIConfig().theme.cssVars["--tu-color-background"]
+    ).toBeUndefined();
   });
 
   it("merges combined layout overrides", () => {
@@ -274,11 +252,109 @@ describe("tabui-config", () => {
     expect(() => resolveTabUIConfig(config)).toThrow("interaction mode");
   });
 
-  it("rejects an invalid asset variant at the runtime boundary", () => {
-    const config = { assets: {} };
-    Reflect.set(config.assets, "variant", "invalid");
+  it("maps every theme field to its CSS custom property", () => {
+    const config = resolveTabUIConfig({
+      theme: {
+        ui: {
+          colors: {
+            background: "a",
+            surface: "b",
+            surfaceAlt: "c",
+            border: "d",
+            text: "e",
+            textMuted: "e2",
+            hover: "f",
+            applied: "g",
+            accent: "h",
+            backdrop: "i",
+            shadow: "j",
+          },
+          fonts: {
+            default: { family: "k", size: "l" },
+            scoreName: { family: "m", size: "n" },
+          },
+          radius: "o",
+          focusOutline: "p",
+          padding: "q",
+          gap: "r",
+          transitionDuration: "s",
+        },
+        notation: {
+          colors: {
+            ink: "t",
+            text: "u",
+            barNumber: "v",
+            noteBackground: "w",
+            selectionStroke: "x",
+            selectionFill: "y",
+            selectionBlockFill: "z",
+            cursor: "aa",
+            danger: "bb",
+          },
+          fonts: { notation: "cc" },
+          strokeWidth: 1.25,
+        },
+      },
+    });
 
-    expect(() => resolveTabUIConfig(config)).toThrow("asset variant");
+    expect(config.theme.cssVars).toEqual({
+      "--tu-color-background": "a",
+      "--tu-color-surface": "b",
+      "--tu-color-surface-alt": "c",
+      "--tu-color-border": "d",
+      "--tu-color-text": "e",
+      "--tu-color-text-muted": "e2",
+      "--tu-color-hover": "f",
+      "--tu-color-applied": "g",
+      "--tu-color-accent": "h",
+      "--tu-color-backdrop": "i",
+      "--tu-shadow-color": "j",
+      "--tu-font-family": "k",
+      "--tu-font-size": "l",
+      "--tu-score-name-font-family": "m",
+      "--tu-score-name-font-size": "n",
+      "--tu-radius": "o",
+      "--tu-focus-outline": "p",
+      "--tu-padding": "q",
+      "--tu-gap": "r",
+      "--tu-transition-duration": "s",
+      "--tu-notation-ink": "t",
+      "--tu-notation-text": "u",
+      "--tu-notation-bar-number": "v",
+      "--tu-notation-note-background": "w",
+      "--tu-notation-selection-stroke": "x",
+      "--tu-notation-selection-fill": "y",
+      "--tu-notation-selection-block-fill": "z",
+      "--tu-notation-cursor": "aa",
+      "--tu-notation-danger": "bb",
+      "--tu-notation-font-family": "cc",
+      "--tu-notation-stroke-width": "1.25",
+    });
+  });
+
+  it("uses the selection fill for block selection unless one is given", () => {
+    const config = resolveTabUIConfig({
+      theme: { notation: { colors: { selectionFill: "#ff000040" } } },
+    });
+
+    expect(config.theme.cssVars["--tu-notation-selection-block-fill"]).toBe(
+      "#ff000040"
+    );
+  });
+
+  it.each([0, -1, Infinity, NaN])(
+    "rejects a notation stroke width of %s",
+    (strokeWidth) => {
+      expect(() =>
+        resolveTabUIConfig({ theme: { notation: { strokeWidth } } })
+      ).toThrow("--tu-notation-stroke-width must be finite and greater than 0");
+    }
+  );
+
+  it("rejects an empty theme string", () => {
+    expect(() =>
+      resolveTabUIConfig({ theme: { ui: { colors: { accent: " " } } } })
+    ).toThrow("theme --tu-color-accent must be a non-empty string");
   });
 
   it("rejects invalid panel placements at the runtime boundary", () => {

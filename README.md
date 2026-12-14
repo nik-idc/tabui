@@ -7,6 +7,7 @@ TypeScript.
 [Try the demo](https://nik-idc.github.io/tabui/demo) ·
 [API reference](https://nik-idc.github.io/tabui/api/) ·
 [Embedding guide](docs/embedding.md) ·
+[Styling guide](docs/styling.md) ·
 [Keyboard shortcuts](docs/keyboard-shortcuts.md) ·
 [Features](docs/features.md) ·
 [Roadmap](ROADMAP.md)
@@ -45,8 +46,9 @@ With that said, along the way it got a few things I haven't seen elsewhere:
   on one page without affecting each other. It runs in any modern browser on Windows and Linux (macOS is not
   tested yet). On small screens it switches to a view-only mode.
 
-- Customizability. You can define any theme (fonts and colors), and use your own
-  icons and samples.
+- Customizability. Every color, font, and spacing value is a documented CSS
+  custom property, so a host app can restyle TabUI from its own CSS or config,
+  and switch themes at runtime. Icons and samples are also customizable.
 
 - Performance. Note: this isn't a formal benchmark, just my experience on my
   machine. TabUI stays responsive with a dense 1000-bar score, just like it does

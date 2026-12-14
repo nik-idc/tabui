@@ -107,7 +107,6 @@ export class TabUIHost implements AfterViewInit, OnChanges, OnDestroy {
       return;
     }
     const editor = new TabUIEditor(this._host.nativeElement, this.score, {
-      assets: { variant: this.variant },
       theme: themes[this.variant],
       interaction: { mode: TabUIEditorMode.Edit },
       layout: { mode: TabUILayoutMode.SingleLine, width: 1200 },

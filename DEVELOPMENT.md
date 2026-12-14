@@ -90,7 +90,9 @@ Each framework demo uses the same app as its integration test.
 - `fixtures/`: score builders and factories shared by demos, tests, and benchmarks.
 - `docs/`: user, embedding, and developer documentation.
 
-Add or remove SVG icons in `assets/img/` and `assets/img-dark/`.
+Add or remove SVG icons in `assets/img/`. Draw them in one solid color on a
+transparent background: TabUI uses each icon as a mask and paints it in the
+theme color, so only the shape and transparency matter.
 No registry or generation command is needed.
 
 ## Architecture

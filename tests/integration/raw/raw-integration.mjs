@@ -33,7 +33,12 @@ async function checkShowcase(page, origin) {
     "background-color",
     "rgb(26, 26, 26)"
   );
-  const darkIcon = await root.locator("img").first().getAttribute("src");
+  const iconColor = () =>
+    root
+      .locator(".tu-icon")
+      .first()
+      .evaluate((v) => getComputedStyle(v).color);
+  const darkIconColor = await iconColor();
   await page.locator("#theme-select").selectOption("paper");
   await expect(root).toHaveCSS("background-color", "rgb(244, 239, 230)");
   await expect(page.locator("body")).toHaveCSS(
@@ -41,8 +46,9 @@ async function checkShowcase(page, origin) {
     "rgb(244, 239, 230)"
   );
   assert.notEqual(
-    await root.locator("img").first().getAttribute("src"),
-    darkIcon
+    await iconColor(),
+    darkIconColor,
+    "Icons must follow the theme text color"
   );
 
   const downloadEvent = page.waitForEvent("download");
@@ -130,10 +136,16 @@ async function checkShowcase(page, origin) {
 /** Decodes the real default icons and the icon imported through the asset export. */
 async function checkIcons(page) {
   const result = await page.locator("#tabui-editor").evaluate(async (root) => {
-    const htmlIcons = [...root.querySelectorAll("img")];
+    const htmlIcons = [...root.querySelectorAll(".tu-icon")];
     const svgIcons = [...root.querySelectorAll("svg image")];
+    // Icons are masks: the URL is in a custom property, and ::before paints it.
+    const iconUrl = (icon) =>
+      icon.style
+        .getPropertyValue("--tu-icon-image")
+        .match(/^url\("(.*)"\)$/)?.[1]
+        ?.replaceAll("%22", '"') ?? null;
     const urls = [
-      ...htmlIcons.map((v) => v.src),
+      ...htmlIcons.map(iconUrl),
       ...svgIcons.map(
         (v) =>
           v.getAttribute("href") ??
@@ -172,14 +184,18 @@ async function checkIcons(page) {
     return {
       htmlIcons: htmlIcons.length,
       svgIcons: svgIcons.length,
-      firstIcon: urls[0],
+      iconColor: getComputedStyle(htmlIcons[0]).color,
       exportedIcon: new URL(exportedIcon, location.href).href,
-      loadedHtmlIcons: htmlIcons.every((v) => v.complete && v.naturalWidth > 0),
+      maskedHtmlIcons: htmlIcons.every((v) => {
+        const glyph = getComputedStyle(v, "::before");
+        const mask = glyph.maskImage || glyph.webkitMaskImage;
+        return mask.startsWith("url(");
+      }),
     };
   });
   assert(result.htmlIcons > 0, "Consumer must display HTML icons");
   assert(result.svgIcons > 0, "Consumer must display notation SVG icons");
-  assert(result.loadedHtmlIcons, "Rendered HTML icons must load successfully");
+  assert(result.maskedHtmlIcons, "Rendered HTML icons must use their masks");
   return result;
 }
 
@@ -352,15 +368,15 @@ async function checkBrowser() {
     });
     const variants = [];
     for (const variant of ["light", "dark"]) {
-      await page.goto(`${origin}/tabui/?variant=${variant}`, {
+      await page.goto(`${origin}/tabui/?theme=${variant}`, {
         timeout: 15_000,
       });
       variants.push(await checkConsumer(page, variant));
     }
     assert.notEqual(
-      variants[0].firstIcon,
-      variants[1].firstIcon,
-      "Light and dark icons must differ"
+      variants[0].iconColor,
+      variants[1].iconColor,
+      "Icons must follow the light and dark theme text colors"
     );
     const exportedIcons = new Set(variants.map((v) => v.exportedIcon));
     assert.deepEqual(

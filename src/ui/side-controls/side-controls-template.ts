@@ -1,4 +1,5 @@
-import { createButton, createDiv, createImage } from "../../shared";
+import { createIcon } from "../../assets";
+import { createButton, createDiv } from "../../shared";
 
 /**
  * Interface defining the template of side controls:
@@ -9,5 +10,5 @@ import { createButton, createDiv, createImage } from "../../shared";
 export class SideControlsTemplate {
   readonly container: HTMLDivElement = createDiv();
   readonly sidePanelToggle: HTMLButtonElement = createButton();
-  readonly sidePanelToggleImage: HTMLImageElement = createImage();
+  readonly sidePanelToggleIcon: HTMLSpanElement = createIcon();
 }

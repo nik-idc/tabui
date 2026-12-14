@@ -135,12 +135,18 @@ async function startProduction() {
 /** Decodes both HTML controls and notation images from bundled data URLs. */
 async function checkIcons(root) {
   return root.evaluate(async (element) => {
-    const html = [...element.querySelectorAll("img")];
+    const html = [...element.querySelectorAll(".tu-icon")];
+    // Icons are masks: the URL is in a custom property, and ::before paints it.
+    const iconUrl = (icon) =>
+      icon.style
+        .getPropertyValue("--tu-icon-image")
+        .match(/^url\("(.*)"\)$/)?.[1]
+        ?.replaceAll("%22", '"') ?? null;
     const svg = [...element.querySelectorAll("svg image")];
     if (!html.length || !svg.length)
       throw new Error("Missing control or notation icons");
     const urls = [
-      ...html.map((v) => v.src),
+      ...html.map(iconUrl),
       ...svg.map(
         (v) =>
           v.getAttribute("href") ??
@@ -155,7 +161,8 @@ async function checkIcons(root) {
       await image.decode();
       if (!image.naturalWidth) throw new Error("Empty icon");
     }
-    return urls[0];
+    // Icons follow the theme text color instead of switching files.
+    return getComputedStyle(html[0]).color;
   });
 }
 

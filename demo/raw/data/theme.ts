@@ -4,10 +4,14 @@ export type EditorThemeKey =
   | "auto"
   | "light"
   | "dark"
+  | "dawn"
   | "midnight"
   | "obsidian"
   | "paper"
-  | "contrast";
+  | "riso"
+  | "terminal"
+  | "contrast"
+  | "contrast-dark";
 
 /** A theme with a fixed config. "auto" is not one: it picks light or dark. */
 export type FixedEditorThemeKey = Exclude<EditorThemeKey, "auto">;
@@ -20,6 +24,15 @@ export interface EditorThemeOption {
 }
 
 const BASIC_FONT = '"Inter", ui-sans-serif, system-ui, sans-serif';
+// The demo loads no web fonts, so these stacks end in widely installed fonts.
+const MONO_FONT =
+  '"JetBrains Mono", "Cascadia Code", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace';
+const ROUNDED_FONT =
+  'ui-rounded, "Nunito", "Varela Round", "Trebuchet MS", "DejaVu Sans", sans-serif';
+const SLAB_FONT =
+  '"Roboto Slab", Rockwell, "Courier New", "DejaVu Serif", serif';
+const LEGIBLE_FONT =
+  '"Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif';
 
 const EDITOR_THEMES: EditorThemeOption[] = [
   {
@@ -27,9 +40,6 @@ const EDITOR_THEMES: EditorThemeOption[] = [
     label: "Light",
     isDark: false,
     config: {
-      assets: {
-        variant: "light",
-      },
       theme: {
         ui: {
           colors: {
@@ -68,9 +78,6 @@ const EDITOR_THEMES: EditorThemeOption[] = [
     label: "Dark",
     isDark: true,
     config: {
-      assets: {
-        variant: "dark",
-      },
       theme: {
         ui: {
           colors: {
@@ -105,13 +112,51 @@ const EDITOR_THEMES: EditorThemeOption[] = [
     },
   },
   {
+    key: "dawn",
+    label: "Dawn",
+    isDark: false,
+    // Midnight's daytime twin: the same layout and fonts, with deep navy on a
+    // pale morning sky and sunrise orange for hover, selection, and focus.
+    config: {
+      theme: {
+        ui: {
+          colors: {
+            background: "#eef4fc",
+            surface: "#f8fbff",
+            surfaceAlt: "#dbe6f5",
+            border: "#a9bcd6",
+            text: "#0f172a",
+            hover: "#ffdcc2",
+            applied: "#f9731633",
+            accent: "#ea580c",
+          },
+          fonts: {
+            default: { family: '"Inter", sans-serif' },
+          },
+          radius: "10px",
+        },
+        notation: {
+          colors: {
+            ink: "#0f172a",
+            text: "#0f172a",
+            noteBackground: "#f8fbff",
+            selectionStroke: "#ea580c",
+            selectionFill: "#fb923c22",
+            cursor: "#e11d48",
+            danger: "#dc2626",
+          },
+          fonts: {
+            notation: '"Roboto Mono", monospace',
+          },
+        },
+      },
+    },
+  },
+  {
     key: "midnight",
     label: "Midnight",
     isDark: true,
     config: {
-      assets: {
-        variant: "dark",
-      },
       theme: {
         ui: {
           colors: {
@@ -150,9 +195,6 @@ const EDITOR_THEMES: EditorThemeOption[] = [
     label: "Obsidian",
     isDark: true,
     config: {
-      assets: {
-        variant: "dark",
-      },
       theme: {
         ui: {
           colors: {
@@ -191,9 +233,6 @@ const EDITOR_THEMES: EditorThemeOption[] = [
     label: "Paper",
     isDark: false,
     config: {
-      assets: {
-        variant: "light",
-      },
       theme: {
         ui: {
           colors: {
@@ -228,42 +267,193 @@ const EDITOR_THEMES: EditorThemeOption[] = [
     },
   },
   {
-    key: "contrast",
-    label: "High Contrast",
+    key: "riso",
+    label: "Riso",
     isDark: false,
+    // Two-ink risograph print: navy ink and fluorescent pink on cream stock.
+    // Soft, airy, and slow to animate, with bold print-weight strokes.
     config: {
-      assets: {
-        variant: "light",
+      theme: {
+        ui: {
+          colors: {
+            background: "#f6f1e7",
+            surface: "#fffaf0",
+            surfaceAlt: "#efe4d0",
+            border: "#1d3557",
+            text: "#1d3557",
+            textMuted: "#1d3557b3",
+            hover: "#ffd6e8",
+            applied: "#ff48b040",
+            accent: "#ff48b0",
+            backdrop: "rgb(29 53 87 / 0.35)",
+            shadow: "#ff48b0",
+          },
+          fonts: {
+            default: { family: ROUNDED_FONT, size: "1rem" },
+            scoreName: { family: SLAB_FONT, size: "2.75rem" },
+          },
+          radius: "14px",
+          focusOutline: "2px dashed #ff48b0",
+          padding: "1.5rem",
+          gap: "1rem",
+          transitionDuration: "0.45s",
+        },
+        notation: {
+          colors: {
+            ink: "#1d3557",
+            text: "#1d3557",
+            barNumber: "#ff48b0",
+            noteBackground: "#fffaf0",
+            selectionStroke: "#ff48b0",
+            selectionFill: "#ff48b026",
+            selectionBlockFill: "#ff48b033",
+            cursor: "#0078bf",
+            danger: "#e63946",
+          },
+          fonts: { notation: SLAB_FONT },
+          strokeWidth: 1.5,
+        },
       },
+    },
+  },
+  {
+    key: "terminal",
+    label: "Terminal",
+    isDark: true,
+    // A phosphor screen: green on black, monospace everywhere, square
+    // corners, no shadows, and instant state changes.
+    config: {
+      theme: {
+        ui: {
+          colors: {
+            background: "#050805",
+            surface: "#0b120c",
+            surfaceAlt: "#122016",
+            border: "#1f5a2e",
+            text: "#8dffa8",
+            textMuted: "#4fbf6a",
+            hover: "#143d1f",
+            applied: "#33ff6633",
+            accent: "#ffb000",
+            backdrop: "rgb(0 0 0 / 0.7)",
+            shadow: "transparent",
+          },
+          fonts: {
+            default: { family: MONO_FONT, size: "0.95rem" },
+            scoreName: { family: MONO_FONT, size: "2rem" },
+          },
+          radius: "0px",
+          focusOutline: "1px dashed #ffb000",
+          padding: "0.75rem",
+          gap: "0.75rem",
+          transitionDuration: "0s",
+        },
+        notation: {
+          colors: {
+            ink: "#33ff66",
+            text: "#b3ffc4",
+            barNumber: "#2f8f4a",
+            noteBackground: "#050805",
+            selectionStroke: "#ffb000",
+            selectionFill: "#ffb00022",
+            selectionBlockFill: "#ffb0001f",
+            cursor: "#ffb000",
+            danger: "#ff5555",
+          },
+          fonts: { notation: MONO_FONT },
+          strokeWidth: 1,
+        },
+      },
+    },
+  },
+  {
+    key: "contrast",
+    label: "High contrast",
+    isDark: false,
+    // Pure black on white, solid states instead of tints, a thick focus
+    // outline, heavier strokes, and a slightly larger legible font.
+    config: {
       theme: {
         ui: {
           colors: {
             background: "#ffffff",
             surface: "#ffffff",
-            surfaceAlt: "#f3f4f6",
-            border: "#111111",
-            text: "#111111",
-            hover: "#fde047",
-            applied: "#22c55e55",
+            surfaceAlt: "#f2f2f2",
+            border: "#000000",
+            text: "#000000",
+            textMuted: "#333333",
+            hover: "#fff59d",
+            applied: "#ffd400",
+            accent: "#0000ee",
+            backdrop: "rgb(0 0 0 / 0.6)",
+            shadow: "transparent",
           },
           fonts: {
-            default: { family: '"Arial", sans-serif' },
+            default: { family: LEGIBLE_FONT, size: "1.0625rem" },
           },
           radius: "0px",
+          focusOutline: "3px solid #0000ee",
         },
         notation: {
           colors: {
-            ink: "#111111",
-            text: "#111111",
+            ink: "#000000",
+            text: "#000000",
+            barNumber: "#000000",
             noteBackground: "#ffffff",
-            selectionStroke: "#0f766e",
-            selectionFill: "#14b8a633",
-            cursor: "#7c3aed",
-            danger: "#b91c1c",
+            selectionStroke: "#0000ee",
+            selectionFill: "#0000ee1f",
+            selectionBlockFill: "#0000ee33",
+            cursor: "#b000b0",
+            danger: "#c00000",
+          },
+          fonts: { notation: LEGIBLE_FONT },
+          strokeWidth: 1.5,
+        },
+      },
+    },
+  },
+  {
+    key: "contrast-dark",
+    label: "High contrast dark",
+    isDark: true,
+    // The dark counterpart: white on black with yellow and cyan highlights,
+    // as in common operating system high-contrast modes.
+    config: {
+      theme: {
+        ui: {
+          colors: {
+            background: "#000000",
+            surface: "#000000",
+            surfaceAlt: "#1a1a1a",
+            border: "#ffffff",
+            text: "#ffffff",
+            textMuted: "#d6d6d6",
+            hover: "#3d3d00",
+            applied: "#5c5c00",
+            accent: "#ffff00",
+            backdrop: "rgb(0 0 0 / 0.75)",
+            shadow: "transparent",
           },
           fonts: {
-            notation: '"Arial", sans-serif',
+            default: { family: LEGIBLE_FONT, size: "1.0625rem" },
           },
+          radius: "0px",
+          focusOutline: "3px solid #ffff00",
+        },
+        notation: {
+          colors: {
+            ink: "#ffffff",
+            text: "#ffffff",
+            barNumber: "#ffffff",
+            noteBackground: "#000000",
+            selectionStroke: "#ffff00",
+            selectionFill: "#ffff0026",
+            selectionBlockFill: "#ffff0040",
+            cursor: "#00ffff",
+            danger: "#ff6b6b",
+          },
+          fonts: { notation: LEGIBLE_FONT },
+          strokeWidth: 1.5,
         },
       },
     },
@@ -313,11 +503,11 @@ export function applyEditorThemeToPage(
   // The page needs only its chrome colours. TabUI applies the full theme to its
   // own root through public configuration.
   const cssVars = {
-    "--tu-background-color": colors?.background,
-    "--tu-primary-color": colors?.surface,
-    "--tu-secondary-color": colors?.surfaceAlt,
-    "--tu-border-color": colors?.border,
-    "--tu-font-color": colors?.text,
+    "--tu-color-background": colors?.background,
+    "--tu-color-surface": colors?.surface,
+    "--tu-color-surface-alt": colors?.surfaceAlt,
+    "--tu-color-border": colors?.border,
+    "--tu-color-text": colors?.text,
   };
   for (const [name, value] of Object.entries(cssVars)) {
     if (value !== undefined) {

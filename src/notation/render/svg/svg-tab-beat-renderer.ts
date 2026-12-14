@@ -3,6 +3,7 @@ import {
   createSVGG,
   createSVGLine,
   createSVGImage,
+  createSVGRect,
 } from "../../../shared";
 import { BeatElement, TrackController } from "../../controller";
 import { SVGNoteRenderer } from "./svg-note-renderer";
@@ -34,7 +35,12 @@ export class SVGTabBeatRenderer implements SVGBeatRenderer {
   private _dot2CircleSVG?: SVGCircleElement;
   /** Beat selection rectangle */
   private _beatSelectionSVG?: SVGRectElement;
-  private _restRectSVG?: SVGImageElement;
+  /** Rest symbol: an ink rect masked by the rest image, so it takes the ink color. */
+  private _restSVG?: {
+    group: SVGGElement;
+    image: SVGImageElement;
+    symbol: SVGRectElement;
+  };
   readonly assetsPath: ResolvedAssetConfig;
 
   /** Any events attached to the rendered group */
@@ -335,25 +341,40 @@ export class SVGTabBeatRenderer implements SVGBeatRenderer {
       return;
     }
 
-    if (this._restRectSVG === undefined) {
-      this._restRectSVG = createSVGImage();
-      this._restRectSVG.setAttribute(
-        "id",
-        `beat-rest-${this.beatElement.beat.uuid}`
+    if (this._restSVG === undefined) {
+      const restId = `beat-rest-${this.beatElement.beat.uuid}`;
+      const group = createSVGG();
+      group.setAttribute("id", restId);
+      group.setAttribute("pointer-events", "none");
+      const mask = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "mask"
       );
-      this._restRectSVG.setAttribute("pointer-events", "none");
-      this._containerGroupSVG.appendChild(this._restRectSVG);
+      mask.id = `${restId}-mask`;
+      mask.style.maskType = "alpha";
+      const image = createSVGImage();
+      mask.appendChild(image);
+      const symbol = createSVGRect();
+      symbol.classList.add("tu-rest-symbol");
+      symbol.setAttribute("fill", "var(--tu-notation-ink)");
+      symbol.setAttribute("mask", `url(#${mask.id})`);
+      group.append(mask, symbol);
+      this._containerGroupSVG.appendChild(group);
+      this._restSVG = { group, image, symbol };
     }
 
     const duration = DURATION_TO_NAME[this.beatElement.beat.baseDuration];
-    this._restRectSVG.setAttribute(
+    const { image, symbol } = this._restSVG;
+    image.setAttribute(
       "href",
       resolveAssetUrl(this.assetsPath, `img/notes/rest-${duration}.svg`)
     );
-    this._restRectSVG.setAttribute("x", `${rect.x}`);
-    this._restRectSVG.setAttribute("y", `${rect.y}`);
-    this._restRectSVG.setAttribute("width", `${rect.width}`);
-    this._restRectSVG.setAttribute("height", `${rect.height}`);
+    for (const element of [image, symbol]) {
+      element.setAttribute("x", `${rect.x}`);
+      element.setAttribute("y", `${rect.y}`);
+      element.setAttribute("width", `${rect.width}`);
+      element.setAttribute("height", `${rect.height}`);
+    }
   }
 
   private unrenderRestRect(): void {
@@ -361,12 +382,12 @@ export class SVGTabBeatRenderer implements SVGBeatRenderer {
       throw Error("Tried to unrender rest rect when SVG group undefined");
     }
 
-    if (this._restRectSVG === undefined) {
+    if (this._restSVG === undefined) {
       return;
     }
 
-    this._containerGroupSVG.removeChild(this._restRectSVG);
-    this._restRectSVG = undefined;
+    this._containerGroupSVG.removeChild(this._restSVG.group);
+    this._restSVG = undefined;
   }
 
   /**

@@ -27,8 +27,8 @@
   ],
   "files": [
     "/assets/img",
-    "/assets/img-dark",
     "/docs/embedding.md",
+    "/docs/styling.md",
     "/docs/features.md",
     "/docs/domain.md",
     "/docs/keyboard-shortcuts.md",

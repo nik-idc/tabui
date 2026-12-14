@@ -23,6 +23,8 @@ export class EditorShellTemplateRenderer {
   readonly template: EditorShellTemplate;
 
   private _assembled = false;
+  /** Theme properties currently set inline, so a new theme can clear them. */
+  private _appliedThemeVars: string[] = [];
   private _boundActivateSkipLink: (event: MouseEvent) => void;
 
   constructor(
@@ -39,10 +41,21 @@ export class EditorShellTemplateRenderer {
     };
   }
 
-  private applyTheme(): void {
-    for (const [name, value] of Object.entries(this.config.theme.cssVars)) {
+  /** Replaces the inline theme properties with the config's current ones. */
+  public applyTheme(): void {
+    this.clearTheme();
+    const cssVars = this.config.theme.cssVars;
+    for (const [name, value] of Object.entries(cssVars)) {
       this.rootDiv.style.setProperty(name, value);
     }
+    this._appliedThemeVars = Object.keys(cssVars);
+  }
+
+  private clearTheme(): void {
+    for (const cssVar of this._appliedThemeVars) {
+      this.rootDiv.style.removeProperty(cssVar);
+    }
+    this._appliedThemeVars = [];
   }
 
   private assemble(): void {
@@ -188,11 +201,7 @@ export class EditorShellTemplateRenderer {
         this.rootDiv.classList.remove("tu-editor");
         this.rootDiv.classList.remove(...SHELL_CLASSES);
       },
-      () => {
-        for (const cssVar of Object.keys(this.config.theme.cssVars)) {
-          this.rootDiv.style.removeProperty(cssVar);
-        }
-      },
+      () => this.clearTheme(),
       () => {
         this._assembled = false;
       }

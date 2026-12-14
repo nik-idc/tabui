@@ -28,7 +28,6 @@ test("bar callbacks route rendered targets using the current element and detach 
   ).barElement;
   const renderer = new SVGBarRenderer(controller, original, {
     baseUrl: "/assets",
-    variant: "light",
   });
   renderer.render();
   const group = renderer.ensureContainerGroup();
@@ -111,7 +110,6 @@ test("renders the append affordance only for the final bar", () => {
   expect(last.barElement.appendBarRect).toBeDefined();
   const renderer = new SVGBarRenderer(controller, last.barElement, {
     baseUrl: "/assets",
-    variant: "light",
   });
   renderer.render();
   expect(

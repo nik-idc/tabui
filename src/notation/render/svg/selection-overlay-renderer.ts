@@ -85,7 +85,6 @@ export class SelectionOverlayRenderer {
         "stroke",
         "var(--tu-notation-selection-stroke)"
       );
-      this._selectionCursorRect.setAttribute("stroke-width", "1");
       this._selectionCursorRect.setAttribute("rx", "3");
       this._selectionCursorRect.setAttribute("ry", "3");
       this._selectionCursorRect.setAttribute("pointer-events", "none");
@@ -113,7 +112,6 @@ export class SelectionOverlayRenderer {
       const id = `selection-rect-${this._selectionRects.length + 1}`;
       rect.setAttribute("id", id);
       rect.setAttribute("fill", "var(--tu-notation-selection-block-fill)");
-      rect.setAttribute("stroke-width", "1");
       rect.setAttribute("fill-opacity", "0.5");
       rect.setAttribute("stroke-opacity", "0.5");
       rect.setAttribute("pointer-events", "none");
@@ -174,7 +172,6 @@ export class SelectionOverlayRenderer {
         "stroke",
         "var(--tu-notation-selection-stroke)"
       );
-      this._selectionPreviewRect.setAttribute("stroke-width", "1");
       this._selectionPreviewRect.setAttribute("rx", "3");
       this._selectionPreviewRect.setAttribute("ry", "3");
       this._selectionPreviewRect.setAttribute("fill-opacity", "0.5");

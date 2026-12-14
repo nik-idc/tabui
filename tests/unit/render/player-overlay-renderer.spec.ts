@@ -50,7 +50,6 @@ describe("PlayerOverlayRenderer", () => {
     document.body.appendChild(viewport);
     const renderer = new EditorSVGRenderer(viewport, controller, {
       baseUrl: "/assets",
-      variant: "light",
     });
     const render = () =>
       renderer.render({

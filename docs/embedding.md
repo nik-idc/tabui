@@ -251,11 +251,11 @@ to create a rest. Build the score before you create the editor. See the
 [shared fixtures](https://github.com/nik-idc/tabui/blob/master/fixtures/README.md)
 for larger examples.
 
-## Styles and icons
+## Styles
 
 The package is framework-agnostic. Import its styles from
-`@atikincode/tabui/styles.css`. Fine-grained CSS customization isn't
-supported yet.
+`@atikincode/tabui/styles.css`. To change colors, fonts, spacing, or icons, see
+[Styling TabUI](styling.md).
 
 ### Editor size
 
@@ -271,24 +271,6 @@ the parent a height, or set one on the host element. TabUI adds the
 
 If neither has a height, the editor grows to fit the score and the page
 scrolls.
-
-### Bundled icons
-
-Default SVG icons are bundled as data URLs, so no public asset folder or external
-hosting is needed. Use `assets.variant: "dark"` for the dark icons; the default is
-`"light"`.
-
-**All default icons are 100% made by me in Inkscape.**
-
-### Custom and hosted icons
-
-To use externally hosted or custom icons, set `assets.baseUrl` to their public
-folder URL. That folder must contain the matching
-`img` and `img-dark` subfolders. An omitted or empty base URL uses bundled icons.
-The original SVG files are still exported under `@atikincode/tabui/assets/*`
-for optional self-hosting or direct imports. Apps with a Content Security Policy
-must allow `data:` in `img-src` to display bundled icons, or use a permitted
-external icon base URL instead.
 
 ## Playback and audio samples
 
@@ -336,9 +318,11 @@ owns its contents while mounted. `init()` is synchronous and may be called once.
 `dispose()` is idempotent and terminal. Replace a score by disposing the editor
 and creating a new one.
 
-Configuration is resolved when the editor is constructed. To change settings
-such as the theme, icons, or layout mode, dispose the old editor and create a
-fresh instance with the same score and the new configuration. Treat
+Configuration is resolved when the editor is constructed. To change the theme,
+call `editor.setTheme()` (see
+[Styling TabUI](styling.md#switch-themes-at-runtime)). To change other settings,
+such as icons or the layout mode, dispose the old editor and create a fresh
+instance with the same score and the new configuration. Treat
 `editor.config` as resolved settings, not a live update API. Recreation resets
 editor UI state, including selection and undo history.
 
@@ -408,18 +392,6 @@ the score, and mount a fresh editor. Prepare programmatic scores before mounting
 `TabUIEditorMode.ViewOnly`. View-only mode permits playback, seeking, scrolling,
 copying, and active-track selection. It removes editing controls and prevents
 score mutations at the controller level.
-
-## Themes and fonts
-
-You can configure UI and notation colours
-through `theme.ui.colors` and `theme.notation.colors`. Choose contrasting text,
-background, selection, and cursor colours, and pair dark backgrounds with
-`assets.variant: "dark"` so icons remain visible.
-
-UI fonts use `theme.ui.fonts.default.family` and `.size` for the body and
-controls. `theme.ui.fonts.scoreName.family` falls back to the default family;
-its `.size` falls back to the default size, or `2.25rem` when no default size is
-set. The body defaults to Segoe UI at `1rem`.
 
 ## Layout and panels
 

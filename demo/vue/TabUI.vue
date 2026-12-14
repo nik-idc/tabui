@@ -25,7 +25,6 @@ onMounted(() => {
   if (host.value === null) throw new Error("Missing Vue editor host");
   editor = markRaw(
     new TabUIEditor(host.value, props.score, {
-      assets: { variant: props.variant },
       theme: themes[props.variant],
       interaction: { mode: TabUIEditorMode.Edit },
       layout: { mode: TabUILayoutMode.SingleLine, width: 1200 },

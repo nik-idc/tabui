@@ -30,7 +30,6 @@ test("rendered rhythm targets use the current element and stop dispatching after
   const { controller, rhythm } = createControllerAndRhythm();
   const renderer = new SVGTabBeatRhythmRenderer(controller, rhythm, {
     baseUrl: "",
-    variant: "light",
   });
   renderer.render();
   const group = renderer.ensureContainerGroup();

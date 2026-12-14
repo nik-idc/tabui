@@ -29,7 +29,6 @@ function setupRenderer() {
     );
   const renderer = new SVGTechniqueLabelRenderer(controller, currentLabel(), {
     baseUrl: "/assets",
-    variant: "light",
   });
   return { controller, beats, renderer, currentLabel };
 }

@@ -8,6 +8,109 @@ import {
   resolveScoreLimits,
 } from "../notation/model";
 
+/**
+ * Theme values for the editor. Every field maps to one public `--tu-*` CSS
+ * custom property; see "Theme tokens" in the embedding guide.
+ */
+export interface TabUITheme {
+  /** Host interface theme, including controls and panels. */
+  ui?: {
+    /** CSS colors for interface surfaces and interaction states. */
+    colors?: {
+      /** Editor background (`--tu-color-background`). */
+      background?: string;
+      /** Primary control and panel surface (`--tu-color-surface`). */
+      surface?: string;
+      /** Secondary surface (`--tu-color-surface-alt`). */
+      surfaceAlt?: string;
+      /** Control borders and bend-editor grid (`--tu-color-border`). */
+      border?: string;
+      /** Interface text and icons (`--tu-color-text`). */
+      text?: string;
+      /**
+       * Placeholders and secondary labels; defaults to a faded interface text
+       * (`--tu-color-text-muted`).
+       */
+      textMuted?: string;
+      /** Hovered control background (`--tu-color-hover`). */
+      hover?: string;
+      /** Active or applied control background (`--tu-color-applied`). */
+      applied?: string;
+      /** Focused input border; defaults to the selection stroke (`--tu-color-accent`). */
+      accent?: string;
+      /** Backdrop behind modal dialogs (`--tu-color-backdrop`). */
+      backdrop?: string;
+      /** Base shadow color; `transparent` removes shadows (`--tu-shadow-color`). */
+      shadow?: string;
+    };
+    /** Interface and score title fonts. The body defaults to system-ui at 1rem. */
+    fonts?: {
+      /** Body and control font (`--tu-font-family`, `--tu-font-size`). */
+      default?: {
+        family?: string;
+        size?: string;
+      };
+      /**
+       * Score title font (`--tu-score-name-font-family`,
+       * `--tu-score-name-font-size`). Defaults to the body family at 2.25
+       * times the body size.
+       */
+      scoreName?: {
+        family?: string;
+        size?: string;
+      };
+    };
+    /** CSS border-radius for controls and panels (`--tu-radius`). */
+    radius?: string;
+    /** CSS outline for focused controls (`--tu-focus-outline`). */
+    focusOutline?: string;
+    /** Padding inside the editor's outer edge (`--tu-padding`). */
+    padding?: string;
+    /** Gap between the editor's panels (`--tu-gap`). */
+    gap?: string;
+    /** CSS time for hover and state transitions (`--tu-transition-duration`). */
+    transitionDuration?: string;
+  };
+  /** SVG notation and note-selection theme. */
+  notation?: {
+    /** CSS colors for notation and editing overlays. */
+    colors?: {
+      /** Notation strokes and symbols (`--tu-notation-ink`). */
+      ink?: string;
+      /** Notation labels and fret text (`--tu-notation-text`). */
+      text?: string;
+      /** Bar number labels; defaults to a subdued notation text (`--tu-notation-bar-number`). */
+      barNumber?: string;
+      /** Background behind fret numbers (`--tu-notation-note-background`). */
+      noteBackground?: string;
+      /** Selection outline (`--tu-notation-selection-stroke`). */
+      selectionStroke?: string;
+      /**
+       * Selection fill (`--tu-notation-selection-fill`). Also sets the block
+       * selection fill unless `selectionBlockFill` is given.
+       */
+      selectionFill?: string;
+      /** Fill of a multi-beat selection (`--tu-notation-selection-block-fill`). */
+      selectionBlockFill?: string;
+      /** Editing and playback cursor (`--tu-notation-cursor`). */
+      cursor?: string;
+      /** Invalid-content indicators (`--tu-notation-danger`). */
+      danger?: string;
+    };
+    /** CSS font-family values used in notation. */
+    fonts?: {
+      /** Font family for notation text (`--tu-notation-font-family`). */
+      notation?: string;
+    };
+    /**
+     * Positive finite base stroke width for notation lines
+     * (`--tu-notation-stroke-width`); defaults to 1. Thicker lines, such as
+     * accents and bend curves, are 1.5 times this width.
+     */
+    strokeWidth?: number;
+  };
+}
+
 /** Sample recording used for a playback tone; omitted tones use synthesized audio. */
 export interface PlaybackSampleConfig {
   /** Audio URL fetched and decoded for playback. */
@@ -79,12 +182,10 @@ export enum TabUISidePanelPlacement {
 
 /** Optional construction-time editor settings; omitted values use built-in defaults. */
 export interface TabUIConfig {
-  /** Icon source and color variant. */
+  /** Icon source. Icons take the interface or notation text color. */
   assets?: {
     /** Optional public icon folder URL. Omit or leave empty to use bundled icons. */
     baseUrl?: string;
-    /** Selects the light (default) or dark icon set. */
-    variant?: "light" | "dark";
   };
   /** Editing permission applied when constructing the editor. */
   interaction?: {
@@ -146,79 +247,20 @@ export interface TabUIConfig {
       initiallyCollapsed?: boolean;
     };
   };
-  /** CSS color, font-family, font-size, and border-radius values overriding the built-in theme. */
-  theme?: {
-    /** Host interface theme, including controls and panels. */
-    ui?: {
-      /** CSS colors for interface surfaces and interaction states. */
-      colors?: {
-        /** Editor background. */
-        background?: string;
-        /** Primary control and panel surface. */
-        surface?: string;
-        /** Secondary surface. */
-        surfaceAlt?: string;
-        /** Control borders and bend-editor grid. */
-        border?: string;
-        /** Interface text and bend-editor labels. */
-        text?: string;
-        /** Hovered control background. */
-        hover?: string;
-        /** Active or applied control background. */
-        applied?: string;
-      };
-      /** Interface and score title fonts. Body defaults to Segoe UI and 1rem. */
-      fonts?: {
-        default?: {
-          family?: string;
-          size?: string;
-        };
-        scoreName?: {
-          family?: string;
-          size?: string;
-        };
-      };
-      /** CSS border-radius value for controls and panels. */
-      radius?: string;
-    };
-    /** SVG notation and note-selection theme. */
-    notation?: {
-      /** CSS colors for notation and editing overlays. */
-      colors?: {
-        /** Notation strokes and bend-editor curves and handles. */
-        ink?: string;
-        /** Notation labels and fret text. */
-        text?: string;
-        /** Bar number labels; defaults to a subdued version of notation text. */
-        barNumber?: string;
-        /** Background behind fret numbers. */
-        noteBackground?: string;
-        /** Selection outline. */
-        selectionStroke?: string;
-        /** Selection fill, including block selection. */
-        selectionFill?: string;
-        /** Editing cursor. */
-        cursor?: string;
-        /** Invalid-content indicators. */
-        danger?: string;
-      };
-      /** CSS font-family values used in notation. */
-      fonts?: {
-        /** Font family for rendered notation text. */
-        notation?: string;
-      };
-    };
-  };
+  /**
+   * Values for the public `--tu-*` theme tokens. Each one sets the matching
+   * CSS custom property on the host element; omitted values keep the
+   * stylesheet default, which host CSS can also override.
+   */
+  theme?: TabUITheme;
 }
 
 /** Construction-time settings after defaults and validation; width may remain automatic. */
 export interface ResolvedTabUIConfig {
-  /** Resolved icon source and variant. */
+  /** Resolved icon source. */
   assets: {
     /** Normalized icon folder URL; empty means bundled icons. */
     baseUrl: string;
-    /** Icon color set. */
-    variant: "light" | "dark";
   };
   /** Requested editing mode, before responsive width restrictions. */
   interaction: {
@@ -273,7 +315,10 @@ export interface ResolvedTabUIConfig {
   };
   /** Built-in theme combined with supplied overrides. */
   theme: {
-    /** Resolved CSS custom-property names and values, including built-in defaults. */
+    /**
+     * CSS custom properties set from the `theme` config. Omitted values are
+     * absent here and keep their stylesheet defaults.
+     */
     cssVars: Record<string, string>;
   };
 }
@@ -290,37 +335,6 @@ const DEFAULT_LAYOUT = {
   durationsHeight: 30,
   horizontalPadding: 12,
 } satisfies Required<Omit<NonNullable<TabUIConfig["layout"]>, "width">>;
-
-const DEFAULT_THEME_CSS_VARS = {
-  "--tu-background-color": "#f0f0f0",
-  "--tu-primary-color": "#ffffff",
-  "--tu-secondary-color": "#e0e0e0",
-  "--tu-border-color": "#cccccc",
-  "--tu-font-color": "#333333",
-  "--tu-hover-color": "#d1d1d1",
-  "--tu-applied-color": "#21212114",
-  "--tu-border-radius": "8px",
-  "--tu-font-body": '"Segoe UI", Tahoma, Geneva, Verdana, sans-serif',
-  "--tu-font-body-size": "1rem",
-  "--tu-font-notation": '"Roboto", sans-serif',
-  "--tu-score-name-font-family":
-    '"Segoe UI", Tahoma, Geneva, Verdana, sans-serif',
-  "--tu-score-name-font-size": "2.25rem",
-  "--tu-notation-ink": "#000000",
-  "--tu-notation-text": "#000000",
-  "--tu-notation-bar-number":
-    "color-mix(in srgb, var(--tu-notation-text) 55%, transparent)",
-  "--tu-notation-note-background": "#ffffff",
-  "--tu-notation-selection-stroke": "#f97316",
-  "--tu-notation-selection-fill": "#ffffff80",
-  "--tu-notation-selection-block-fill": "#80808080",
-  "--tu-notation-cursor": "#7e22ce",
-  "--tu-notation-danger": "#dc2626",
-  "--tu-bend-grid": "#cccccc",
-  "--tu-bend-curve": "#000000",
-  "--tu-bend-handle": "#000000",
-  "--tu-bend-label": "#333333",
-} satisfies Record<string, string>;
 
 const DEFAULT_SAMPLE_ROOT_NOTE = {
   noteValue: NoteValue.E,
@@ -344,18 +358,6 @@ function isValidInstrumentTone(value: string): value is InstrumentTone {
 
 function isObjectRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function resolveCssValue(
-  value: string | undefined,
-  defaultValue: string,
-  name: string
-): string {
-  const resolved = value === undefined ? defaultValue : value;
-  if (typeof resolved !== "string" || resolved.trim() === "") {
-    throw new Error(`TabUIEditor theme ${name} must be a non-empty string`);
-  }
-  return resolved;
 }
 
 /** Resolves a layout number and rejects values outside its public contract. */
@@ -415,109 +417,74 @@ function resolvePlaybackConfig(
   return resolved;
 }
 
-function resolveThemeCssVars(config: TabUIConfig = {}): Record<string, string> {
-  const bodyFamily = resolveCssValue(
-    config.theme?.ui?.fonts?.default?.family,
-    DEFAULT_THEME_CSS_VARS["--tu-font-body"],
-    "fonts.default.family"
-  );
-  const bodySize = resolveCssValue(
-    config.theme?.ui?.fonts?.default?.size,
-    DEFAULT_THEME_CSS_VARS["--tu-font-body-size"],
-    "fonts.default.size"
-  );
-  const scoreNameFamily = resolveCssValue(
-    config.theme?.ui?.fonts?.scoreName?.family,
-    bodyFamily,
-    "fonts.scoreName.family"
-  );
-  const scoreNameSize = resolveCssValue(
-    config.theme?.ui?.fonts?.scoreName?.size,
-    config.theme?.ui?.fonts?.default?.size ??
-      DEFAULT_THEME_CSS_VARS["--tu-score-name-font-size"],
-    "fonts.scoreName.size"
-  );
-  return {
-    ...DEFAULT_THEME_CSS_VARS,
-    ...(config.theme?.ui?.colors?.background !== undefined
-      ? { "--tu-background-color": config.theme.ui.colors.background }
-      : {}),
-    ...(config.theme?.ui?.colors?.surface !== undefined
-      ? { "--tu-primary-color": config.theme.ui.colors.surface }
-      : {}),
-    ...(config.theme?.ui?.colors?.surfaceAlt !== undefined
-      ? { "--tu-secondary-color": config.theme.ui.colors.surfaceAlt }
-      : {}),
-    ...(config.theme?.ui?.colors?.border !== undefined
-      ? {
-          "--tu-border-color": config.theme.ui.colors.border,
-          "--tu-bend-grid": config.theme.ui.colors.border,
-        }
-      : {}),
-    ...(config.theme?.ui?.colors?.text !== undefined
-      ? {
-          "--tu-font-color": config.theme.ui.colors.text,
-          "--tu-bend-label": config.theme.ui.colors.text,
-        }
-      : {}),
-    ...(config.theme?.ui?.colors?.hover !== undefined
-      ? { "--tu-hover-color": config.theme.ui.colors.hover }
-      : {}),
-    ...(config.theme?.ui?.colors?.applied !== undefined
-      ? { "--tu-applied-color": config.theme.ui.colors.applied }
-      : {}),
-    "--tu-font-body": bodyFamily,
-    "--tu-font-body-size": bodySize,
-    "--tu-score-name-font-family": scoreNameFamily,
-    "--tu-score-name-font-size": scoreNameSize,
-    ...(config.theme?.notation?.fonts?.notation !== undefined
-      ? { "--tu-font-notation": config.theme.notation.fonts.notation }
-      : {}),
-    ...(config.theme?.ui?.radius !== undefined
-      ? { "--tu-border-radius": config.theme.ui.radius }
-      : {}),
-    ...(config.theme?.notation?.colors?.ink !== undefined
-      ? {
-          "--tu-notation-ink": config.theme.notation.colors.ink,
-          "--tu-bend-curve": config.theme.notation.colors.ink,
-          "--tu-bend-handle": config.theme.notation.colors.ink,
-        }
-      : {}),
-    ...(config.theme?.notation?.colors?.text !== undefined
-      ? { "--tu-notation-text": config.theme.notation.colors.text }
-      : {}),
-    ...(config.theme?.notation?.colors?.barNumber !== undefined
-      ? {
-          "--tu-notation-bar-number": config.theme.notation.colors.barNumber,
-        }
-      : {}),
-    ...(config.theme?.notation?.colors?.noteBackground !== undefined
-      ? {
-          "--tu-notation-note-background":
-            config.theme.notation.colors.noteBackground,
-        }
-      : {}),
-    ...(config.theme?.notation?.colors?.selectionStroke !== undefined
-      ? {
-          "--tu-notation-selection-stroke":
-            config.theme.notation.colors.selectionStroke,
-        }
-      : {}),
-    ...(config.theme?.notation?.colors?.selectionFill !== undefined
-      ? {
-          "--tu-notation-selection-fill":
-            config.theme.notation.colors.selectionFill,
-          "--tu-notation-selection-block-fill":
-            config.theme.notation.colors.selectionFill,
-        }
-      : {}),
-    ...(config.theme?.notation?.colors?.cursor !== undefined
-      ? { "--tu-notation-cursor": config.theme.notation.colors.cursor }
-      : {}),
-    ...(config.theme?.notation?.colors?.danger !== undefined
-      ? { "--tu-notation-danger": config.theme.notation.colors.danger }
-      : {}),
+/**
+ * Maps theme values to CSS custom properties. Omitted values are left out, so
+ * the stylesheet defaults and host CSS still apply.
+ * @throws If a value is an empty string or the stroke width isn't positive.
+ */
+export function resolveThemeCssVars(
+  theme: TabUITheme = {}
+): Record<string, string> {
+  const { ui, notation } = theme;
+  const values: Record<string, string | undefined> = {
+    "--tu-color-background": ui?.colors?.background,
+    "--tu-color-surface": ui?.colors?.surface,
+    "--tu-color-surface-alt": ui?.colors?.surfaceAlt,
+    "--tu-color-border": ui?.colors?.border,
+    "--tu-color-text": ui?.colors?.text,
+    "--tu-color-text-muted": ui?.colors?.textMuted,
+    "--tu-color-hover": ui?.colors?.hover,
+    "--tu-color-applied": ui?.colors?.applied,
+    "--tu-color-accent": ui?.colors?.accent,
+    "--tu-color-backdrop": ui?.colors?.backdrop,
+    "--tu-shadow-color": ui?.colors?.shadow,
+    "--tu-font-family": ui?.fonts?.default?.family,
+    "--tu-font-size": ui?.fonts?.default?.size,
+    "--tu-score-name-font-family": ui?.fonts?.scoreName?.family,
+    "--tu-score-name-font-size": ui?.fonts?.scoreName?.size,
+    "--tu-radius": ui?.radius,
+    "--tu-focus-outline": ui?.focusOutline,
+    "--tu-padding": ui?.padding,
+    "--tu-gap": ui?.gap,
+    "--tu-transition-duration": ui?.transitionDuration,
+    "--tu-notation-ink": notation?.colors?.ink,
+    "--tu-notation-text": notation?.colors?.text,
+    "--tu-notation-bar-number": notation?.colors?.barNumber,
+    "--tu-notation-note-background": notation?.colors?.noteBackground,
+    "--tu-notation-selection-stroke": notation?.colors?.selectionStroke,
+    "--tu-notation-selection-fill": notation?.colors?.selectionFill,
+    "--tu-notation-selection-block-fill":
+      notation?.colors?.selectionBlockFill ?? notation?.colors?.selectionFill,
+    "--tu-notation-cursor": notation?.colors?.cursor,
+    "--tu-notation-danger": notation?.colors?.danger,
+    "--tu-notation-font-family": notation?.fonts?.notation,
   };
+
+  const cssVars: Record<string, string> = {};
+  for (const [cssVar, value] of Object.entries(values)) {
+    if (value === undefined) {
+      continue;
+    }
+    if (typeof value !== "string" || value.trim() === "") {
+      throw new Error(`TabUIEditor theme ${cssVar} must be a non-empty string`);
+    }
+    cssVars[cssVar] = value;
+  }
+
+  const strokeWidth = theme.notation?.strokeWidth;
+  if (strokeWidth !== undefined) {
+    if (
+      typeof strokeWidth !== "number" ||
+      !Number.isFinite(strokeWidth) ||
+      strokeWidth <= 0
+    ) {
+      throw new Error(
+        "TabUIEditor theme --tu-notation-stroke-width must be finite and greater than 0"
+      );
+    }
+    cssVars["--tu-notation-stroke-width"] = `${strokeWidth}`;
+  }
+  return cssVars;
 }
 
 /** Removes a trailing slash while preserving an explicit root-folder override. */
@@ -538,11 +505,6 @@ export function resolveTabUIConfig(
       : config.interaction.mode;
   if (!isValidValue(mode, Object.values(TabUIEditorMode))) {
     throw new Error("TabUIEditor interaction mode is invalid");
-  }
-  const assetVariant =
-    config.assets?.variant === undefined ? "light" : config.assets.variant;
-  if (!isValidValue(assetVariant, ["light", "dark"] as const)) {
-    throw new Error("TabUIEditor asset variant is invalid");
   }
   const scorePlacement =
     config.panels?.score?.placement === undefined
@@ -605,7 +567,6 @@ export function resolveTabUIConfig(
   return {
     assets: {
       baseUrl: normalizeAssetBaseUrl(config.assets?.baseUrl?.trim() ?? ""),
-      variant: assetVariant,
     },
     interaction: { mode },
     limits: resolveScoreLimits(config.limits, "TabUIEditor limits"),
@@ -667,7 +628,7 @@ export function resolveTabUIConfig(
       },
     },
     theme: {
-      cssVars: resolveThemeCssVars(config),
+      cssVars: resolveThemeCssVars(config.theme),
     },
   };
 }

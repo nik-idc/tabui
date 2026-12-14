@@ -6,7 +6,9 @@ import {
   ResolvedTabUIConfig,
   TabUIConfig,
   TabUIEditorMode,
+  TabUITheme,
   resolveTabUIConfig,
+  resolveThemeCssVars,
 } from "./config/tabui-config";
 import { EditorLayoutDimensions } from "./notation/controller/editor-layout-dimensions";
 import { PlaybackError } from "./player";
@@ -554,6 +556,25 @@ export class TabUIEditor {
         callbacks
       );
       throw error;
+    }
+  }
+
+  /**
+   * Replaces the theme without recreating the editor. Values omitted from
+   * `theme` return to their stylesheet defaults, or to host CSS.
+   * @param theme Same shape as the `theme` config option.
+   * @throws If the editor is disposed or a theme value is invalid; an invalid
+   * theme changes nothing.
+   */
+  public setTheme(theme: TabUITheme): void {
+    if (this._state === TabUIEditorLifecycleState.Disposed) {
+      throw new Error("TabUIEditor already disposed");
+    }
+    this.config.theme.cssVars = resolveThemeCssVars(theme);
+    this._shellComponent?.applyTheme();
+    if (this._state === TabUIEditorLifecycleState.Initialized) {
+      // Fonts and sizes can change text measurements, such as tempo labels.
+      this.refreshLayout();
     }
   }
 

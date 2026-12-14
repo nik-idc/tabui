@@ -47,7 +47,6 @@ function renderTuplet(
   );
   const renderer = new SVGTupletRenderer(controller, tuplet, {
     baseUrl: "",
-    variant: "light",
   });
   renderer.render();
   const rhythm = required(
@@ -60,7 +59,6 @@ function renderTuplet(
   );
   const rhythmRenderer = new SVGTabBeatRhythmRenderer(controller, rhythm, {
     baseUrl: "",
-    variant: "light",
   });
   rhythmRenderer.render();
   const durationStem = required(

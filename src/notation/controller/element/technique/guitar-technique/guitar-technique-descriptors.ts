@@ -8,7 +8,10 @@ export class GuitarTechniqueDescriptors {
   static readonly arrowWidth: number = 5;
   static readonly arrowHeight: number = 8;
 
+  // Paths are reused between techniques, so every descriptor sets "class" to
+  // clear a previous technique's thick-stroke class.
   private static readonly _DEFAULT_STROKE_ATTRS = {
+    class: "",
     stroke: "var(--tu-notation-ink)",
     fill: "none",
     "stroke-linecap": "round",
@@ -217,10 +220,10 @@ export class GuitarTechniqueDescriptors {
     return {
       d: commands.join(" "),
       attrs: {
+        class: "tu-stroke-thick",
         stroke: "var(--tu-notation-ink)",
         fill: "none",
         "stroke-linecap": "round",
-        "stroke-width": "1.5",
       },
     };
   }
@@ -246,7 +249,7 @@ export class GuitarTechniqueDescriptors {
 
     return {
       d,
-      attrs: { ...this._DEFAULT_STROKE_ATTRS, "stroke-width": "1.5" },
+      attrs: { ...this._DEFAULT_STROKE_ATTRS, class: "tu-stroke-thick" },
     };
   }
 

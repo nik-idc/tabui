@@ -63,7 +63,6 @@ function createFixture() {
   document.body.appendChild(root);
   const renderer = new EditorSVGRenderer(root, controller, {
     baseUrl: "/assets",
-    variant: "light",
   });
   const owner: Pick<
     NotationComponent,

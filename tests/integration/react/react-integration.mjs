@@ -14,13 +14,19 @@ const project = await createConsumerProject(fixture, "react");
 /** Checks that rendered HTML and notation icons decode without hosted assets. */
 async function checkIcons(page) {
   return page.locator("#tabui-editor").evaluate(async (root) => {
-    const html = [...root.querySelectorAll("img")];
+    const html = [...root.querySelectorAll(".tu-icon")];
+    // Icons are masks: the URL is in a custom property, and ::before paints it.
+    const iconUrl = (icon) =>
+      icon.style
+        .getPropertyValue("--tu-icon-image")
+        .match(/^url\("(.*)"\)$/)?.[1]
+        ?.replaceAll("%22", '"') ?? null;
     const svg = [...root.querySelectorAll("svg image")];
     if (html.length === 0 || svg.length === 0) {
       throw new Error("React consumer must display HTML and notation icons");
     }
     const urls = [
-      ...html.map((v) => v.src),
+      ...html.map(iconUrl),
       ...svg.map(
         (v) =>
           v.getAttribute("href") ??
@@ -50,7 +56,8 @@ async function checkIcons(page) {
         image.src = url;
       });
     }
-    return urls[0];
+    // Icons follow the theme text color instead of switching files.
+    return getComputedStyle(html[0]).color;
   });
 }
 
@@ -233,7 +240,7 @@ async function checkReact(page, development) {
   assert.notEqual(
     await checkIcons(page),
     lightIcon,
-    "React prop change must select dark icons"
+    "React prop change must recolor icons for the dark theme"
   );
   await page
     .getByRole("button", { name: "Use light theme", exact: true })
@@ -244,7 +251,7 @@ async function checkReact(page, development) {
   assert.equal(
     await checkIcons(page),
     lightIcon,
-    "Switching back must restore light-theme icons"
+    "Switching back must restore the light-theme icon color"
   );
   await expect(
     page.getByRole("textbox", { name: "Session title" })

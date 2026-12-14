@@ -15,13 +15,19 @@ const configFile = path.join(project.directory, "vite.config.mjs");
 /** Checks HTML and SVG notation icons by decoding their bundled data URLs. */
 async function checkIcons(page) {
   return page.locator("#tabui-editor").evaluate(async (root) => {
-    const html = [...root.querySelectorAll("img")];
+    const html = [...root.querySelectorAll(".tu-icon")];
+    // Icons are masks: the URL is in a custom property, and ::before paints it.
+    const iconUrl = (icon) =>
+      icon.style
+        .getPropertyValue("--tu-icon-image")
+        .match(/^url\("(.*)"\)$/)?.[1]
+        ?.replaceAll("%22", '"') ?? null;
     const svg = [...root.querySelectorAll("svg image")];
     if (html.length === 0 || svg.length === 0) {
       throw new Error("Vue consumer must display HTML and notation icons");
     }
     const urls = [
-      ...html.map((v) => v.src),
+      ...html.map(iconUrl),
       ...svg.map(
         (v) =>
           v.getAttribute("href") ??
@@ -51,7 +57,8 @@ async function checkIcons(page) {
         image.src = url;
       });
     }
-    return urls[0];
+    // Icons follow the theme text color instead of switching files.
+    return getComputedStyle(html[0]).color;
   });
 }
 
