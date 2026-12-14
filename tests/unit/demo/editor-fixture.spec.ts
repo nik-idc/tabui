@@ -169,6 +169,7 @@ describe("editor fixture and theme resolution", () => {
   });
 
   it.each([
+    ["dawn", "dawn"],
     ["midnight", "midnight"],
     ["obsidian", "obsidian"],
     ["paper", "paper"],
@@ -191,6 +192,7 @@ describe("editor fixture and theme resolution", () => {
     expect(getEditorThemes().map((theme) => theme.key)).toEqual([
       "light",
       "dark",
+      "dawn",
       "midnight",
       "obsidian",
       "paper",

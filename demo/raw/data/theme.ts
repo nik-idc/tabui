@@ -4,6 +4,7 @@ export type EditorThemeKey =
   | "auto"
   | "light"
   | "dark"
+  | "dawn"
   | "midnight"
   | "obsidian"
   | "paper"
@@ -105,6 +106,47 @@ const EDITOR_THEMES: EditorThemeOption[] = [
           },
           fonts: {
             notation: BASIC_FONT,
+          },
+        },
+      },
+    },
+  },
+  {
+    key: "dawn",
+    label: "Dawn",
+    isDark: false,
+    // Midnight's daytime twin: the same layout and fonts, with deep navy on a
+    // pale morning sky and sunrise orange for hover, selection, and focus.
+    config: {
+      theme: {
+        ui: {
+          colors: {
+            background: "#eef4fc",
+            surface: "#f8fbff",
+            surfaceAlt: "#dbe6f5",
+            border: "#a9bcd6",
+            text: "#0f172a",
+            hover: "#ffdcc2",
+            applied: "#f9731633",
+            accent: "#ea580c",
+          },
+          fonts: {
+            default: { family: '"Inter", sans-serif' },
+          },
+          radius: "10px",
+        },
+        notation: {
+          colors: {
+            ink: "#0f172a",
+            text: "#0f172a",
+            noteBackground: "#f8fbff",
+            selectionStroke: "#ea580c",
+            selectionFill: "#fb923c22",
+            cursor: "#e11d48",
+            danger: "#dc2626",
+          },
+          fonts: {
+            notation: '"Roboto Mono", monospace',
           },
         },
       },
