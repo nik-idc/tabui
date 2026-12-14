@@ -1,0 +1,63 @@
+name: Publish
+
+# Stages the package on npm when a GitHub release is published. A maintainer
+# then approves the staged version on npmjs.com (with 2FA) to make it public.
+# npm trusts this workflow through OIDC (trusted publishing), so no npm token
+# is needed.
+
+on:
+  release:
+    types:
+      - published
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # Lets npm get the OIDC token for trusted publishing.
+      id-token: write
+    env:
+      HUSKY: "0"
+      HOME: /root
+      TAG: ${{ github.event.release.tag_name }}
+    container:
+      image: ghcr.io/nik-idc/tabui/tabui-cicd:0.2
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          # Staged publishing needs npm 11.15.0 or later, which ships with Node 26.
+          node-version: 26
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      - name: Check that the tag matches the package version
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Release tag $TAG doesn't match package.json version $version (expected v$version)."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Start PulseAudio for Firefox Web Audio
+        run: pulseaudio --start --exit-idle-time=-1
+
+      - name: Verify and build
+        run: npm run verify
+
+      # Verify already ran above, so skip prepublishOnly instead of running it
+      # twice. The package has no other publish scripts.
+      - name: Stage on npm
+        run: npm stage publish --ignore-scripts
