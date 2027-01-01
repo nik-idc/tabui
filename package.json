@@ -93,7 +93,7 @@
     "jest-environment-jsdom": "^30.5.2",
     "lint-staged": "^17.7.0",
     "prettier": "^3.10.2",
-    "sass-embedded": "^1.109.0",
+    "sass-embedded": "^2.3.0",
     "ts-node": "^10.9.2",
     "tsx": "^4.23.15",
     "typedoc": "^0.28.20",
